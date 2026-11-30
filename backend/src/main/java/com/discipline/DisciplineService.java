@@ -27,6 +27,8 @@ public class DisciplineService {
     }
 
     public Map<String, Object> create(KyLuat body) {
+        // nguoi_ghinhan_id NOT NULL — dùng tạm id=1 (GIAO_VU) cho đến khi SV4 tích hợp JWT
+        if (body.getNguoiGhinhanId() == null) body.setNguoiGhinhanId(1L);
         return enrich(kyLuatRepo.save(body));
     }
 

@@ -2,7 +2,6 @@ package com.attendance;
 
 import com.catalog.MonHocRepository;
 import com.catalog.PhanCongRepository;
-import com.catalog.LopRepository;
 import com.student.HocSinh;
 import com.student.HocSinhRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +19,6 @@ public class AttendanceService {
     private final DiemDanhRepository diemDanhRepo;
     private final PhanCongRepository phanCongRepo;
     private final HocSinhRepository hocSinhRepo;
-    private final LopRepository lopRepo;
     private final MonHocRepository monHocRepo;
 
     public List<Map<String, Object>> getAttendance(Long phancongId, LocalDate ngay, String buoiHoc) {

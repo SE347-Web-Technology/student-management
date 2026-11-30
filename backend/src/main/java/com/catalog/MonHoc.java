@@ -14,6 +14,6 @@ public class MonHoc {
     @Column(name = "ten_mon", nullable = false)
     private String tenMon;
 
-    @Column(name = "khoi_ap_dung", nullable = false)
+    @Column(name = "khoi_ap_dung", nullable = false, columnDefinition = "smallint")
     private Integer khoiApDung;
 }

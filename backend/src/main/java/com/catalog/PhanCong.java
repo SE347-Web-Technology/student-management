@@ -20,6 +20,6 @@ public class PhanCong {
     @Column(name = "giaovien_id", nullable = false)
     private Long giaovienId;
 
-    @Column(name = "hocky", nullable = false)
+    @Column(name = "hocky", nullable = false, columnDefinition = "smallint")
     private Integer hocky;
 }

@@ -14,7 +14,7 @@ public class Lop {
     @Column(name = "ten_lop", nullable = false)
     private String tenLop;
 
-    @Column(name = "khoi", nullable = false)
+    @Column(name = "khoi", nullable = false, columnDefinition = "smallint")
     private Integer khoi;
 
     @Column(name = "namhoc_id", nullable = false)

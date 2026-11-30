@@ -20,9 +20,9 @@ public class Diem {
     @Column(name = "loai_diem", nullable = false)
     private String loaiDiem; // THUONG_XUYEN | GIUA_KY | CUOI_KY
 
-    @Column(name = "thu_tu")
+    @Column(name = "thu_tu", columnDefinition = "smallint")
     private Integer thuTu;
 
-    @Column(name = "gia_tri", nullable = false)
+    @Column(name = "gia_tri", nullable = false, columnDefinition = "numeric(4,2)")
     private Double giaTri;
 }
