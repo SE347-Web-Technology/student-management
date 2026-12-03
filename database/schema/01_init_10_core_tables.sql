@@ -80,6 +80,18 @@ CREATE TABLE IF NOT EXISTS DIEMDANH (
     CONSTRAINT uq_diemdanh UNIQUE (hocsinh_id, phancong_id, ngay, buoi_hoc)
 );
 
+CREATE TABLE IF NOT EXISTS QUYDINH (
+    khoa VARCHAR(50) PRIMARY KEY,
+    gia_tri VARCHAR(50) NOT NULL
+);
+
+INSERT INTO QUYDINH (khoa, gia_tri) VALUES
+    ('tuoiToiThieu', '15'),
+    ('tuoiToiDa',    '20'),
+    ('siSoToiDa',    '40'),
+    ('diemDatMon',   '5.0')
+ON CONFLICT (khoa) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS KYLUAT (
     id BIGSERIAL PRIMARY KEY,
     hocsinh_id BIGINT NOT NULL REFERENCES HOCSINH(id),
