@@ -29,6 +29,7 @@ const DEMO_ACCOUNTS = [
   {
     username: "hs01",
     label: "Học sinh / PH",
+    shortLabel: "HS / PH",
     icon: (
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
@@ -219,7 +220,14 @@ export default function LoginPage() {
               disabled={loading}
             >
               {acc.icon}
-              <span>{acc.label}</span>
+              {acc.shortLabel ? (
+                <>
+                  <span className="login-demo-text-full">{acc.label}</span>
+                  <span className="login-demo-text-short">{acc.shortLabel}</span>
+                </>
+              ) : (
+                <span>{acc.label}</span>
+              )}
             </button>
           ))}
         </div>

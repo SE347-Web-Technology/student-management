@@ -116,11 +116,26 @@ export default function AuthLayout() {
         </div>
       </aside>
 
+      <header className="auth-mobile-header" aria-label="EduPortal THPT">
+        <div className="auth-brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div className="auth-mobile-title">EduPortal THPT</div>
+        <div className="auth-mobile-year">Năm học 2026 – 2027</div>
+      </header>
+
       <main className="auth-form-panel">
         <div className="auth-card">
           <Outlet />
         </div>
       </main>
+
+      <footer className="auth-mobile-footer">
+        © 2026 SE347.R11 – Nhóm 05 • Hệ thống QLHS THPT
+      </footer>
     </div>
   );
 }

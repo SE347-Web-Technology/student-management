@@ -274,3 +274,45 @@
   color: #2563eb;
   flex-shrink: 0;
 }
+
+.login-demo-text-short {
+  display: none;
+}
+
+/* [SV1] Responsive Mobile Login (M01) */
+@media (max-width: 600px) {
+  .login-container {
+    gap: 18px;
+  }
+
+  .login-title {
+    font-size: 24px;
+  }
+
+  .login-subtitle {
+    font-size: 13px;
+  }
+
+  .login-demo-header {
+    flex-wrap: wrap;
+  }
+
+  .login-demo-grid {
+    gap: 6px;
+  }
+
+  .login-demo-btn {
+    padding: 9px 6px;
+    font-size: 12px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .login-demo-text-full {
+    display: none;
+  }
+
+  .login-demo-text-short {
+    display: inline;
+  }
+}
