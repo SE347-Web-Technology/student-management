@@ -1,57 +1,57 @@
-// [SV2] Thanh Header dùng chung trong Layout Template
-export default function Header({ user, onToggleSidebar, onLogout }) {
-  const roleLabel =
-    user?.role === "GIAO_VU"
-      ? "Giáo vụ"
-      : user?.role === "GIAO_VIEN"
-      ? "Giáo viên"
-      : "Học sinh / Phụ huynh";
+import Icon from "../Icon/Icon.jsx";
+import "../ui.css";
+
+const ROLE_LABEL = {
+  GIAO_VU: "Giáo vụ",
+  GIAO_VIEN: "Giáo viên",
+  PHU_HUYNH: "Học sinh / Phụ huynh",
+};
+
+function cleanName(fullName = "") {
+  return fullName.replace(/\(.*?\)/g, "").trim();
+}
+
+function initials(fullName = "") {
+  const words = cleanName(fullName).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  return words
+    .slice(-2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+export default function Header({ user, onToggleSidebar, onLogout, yearLabel = "Năm học 2026 – 2027" }) {
+  const roleLabel = ROLE_LABEL[user?.role] || "Khách";
+  const name = cleanName(user?.fullName) || "Khách";
 
   return (
-    <header
-      style={{
-        height: "var(--header-height)",
-        background: "var(--color-primary)",
-        color: "#ffffff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 20px",
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+    <header className="ui-header">
+      <div className="ui-header-brand">
         <button
           type="button"
-          className="btn btn-outline mobile-menu-btn"
+          className="ui-header-btn mobile-menu-btn"
           onClick={onToggleSidebar}
-          style={{ display: "none", padding: "6px 10px" }}
+          aria-label="Mở menu điều hướng"
         >
-          Menu
+          <Icon name="menu" size={16} />
         </button>
-        <div>
-          <div style={{ fontWeight: 700, fontSize: "1.05rem" }}>
-            HỆ THỐNG QUẢN LÝ HỌC SINH THPT
-          </div>
-          <div style={{ fontSize: "0.75rem", opacity: 0.85 }}>
-            SE347.R11 – Nhóm 05
-          </div>
-        </div>
+        <span className="ui-header-logo">
+          <Icon name="cap" size={19} />
+        </span>
+        <span className="ui-header-title">EduPortal THPT</span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <div style={{ textAlign: "right", fontSize: "0.85rem" }}>
-          <div style={{ fontWeight: 600 }}>{user?.fullName || "Khách"}</div>
-          <div style={{ fontSize: "0.75rem", opacity: 0.85 }}>{roleLabel}</div>
-        </div>
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={onLogout}
-          style={{ padding: "6px 12px" }}
-        >
+      <div className="ui-header-right">
+        <span className="ui-header-year">{yearLabel}</span>
+        <span className="ui-header-avatar" title={name}>
+          {initials(user?.fullName)}
+        </span>
+        <span className="ui-header-user">
+          {name} • {roleLabel}
+        </span>
+        <button type="button" className="ui-header-btn" onClick={onLogout}>
+          <Icon name="logout" size={14} />
           Đăng xuất
         </button>
       </div>
