@@ -3,6 +3,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .main-layout-body {
@@ -12,10 +14,11 @@
 
 .main-layout-sidebar {
   width: var(--sidebar-width);
-  background: #ffffff;
+  background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   padding: 16px 12px;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .main-layout-workspace {
@@ -23,19 +26,90 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  background: var(--color-bg);
+  transition: background-color 0.2s ease;
+}
+
+.main-layout-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 12px 26px 0;
 }
 
 .main-layout-content {
   flex: 1;
-  padding: 22px 26px;
+  padding: 16px 26px 24px;
+}
+
+/* [SV1] Nút chuyển đổi giao diện Sáng / Tối */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle-surface {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle-glass {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.theme-toggle-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle-surface .theme-toggle-opt.active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .theme-toggle-surface .theme-toggle-opt.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.theme-toggle-glass .theme-toggle-opt {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.theme-toggle-glass .theme-toggle-opt.active {
+  background: #ffffff;
+  color: #1d4ed8;
+}
+
+[data-theme="dark"] .theme-toggle-glass .theme-toggle-opt.active {
+  background: #2563eb;
+  color: #ffffff;
 }
 
 /* [SV1] Bố cục Trang Đăng nhập Desktop (C01) */
 .auth-layout {
   min-height: 100vh;
   display: flex;
-  background: #f8fafc;
-  font-family: "Inter", var(--font-sans);
+  background: var(--color-bg);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease;
 }
 
 .auth-brand-panel {
@@ -47,6 +121,10 @@
   color: #ffffff;
   overflow: hidden;
   display: flex;
+}
+
+[data-theme="dark"] .auth-brand-panel {
+  background: linear-gradient(135deg, #020617 0%, #0f172a 52%, #172554 100%);
 }
 
 .auth-orb {
@@ -101,10 +179,16 @@
   height: 44px;
   border-radius: 12px;
   background: #ffffff;
+  color: #2563eb;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+}
+
+[data-theme="dark"] .auth-brand-icon {
+  background: #2563eb;
+  color: #ffffff;
 }
 
 .auth-brand-name {
@@ -233,28 +317,48 @@
 .auth-form-panel {
   flex: 1;
   display: flex;
+  flex-direction: column;
+  padding: 24px 40px 40px;
+  background: var(--color-bg);
+  transition: background-color 0.2s ease;
+}
+
+.auth-desktop-topbar {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.auth-form-center {
+  flex: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px;
-  background: #f8fafc;
+  padding-top: 16px;
 }
 
 .auth-card {
   width: 100%;
   max-width: 480px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 40px;
-  box-shadow:
-    0 20px 40px -8px rgba(15, 23, 42, 0.08),
-    0 4px 12px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 /* [SV1] Responsive Mobile Login (M01) */
 .auth-mobile-header,
 .auth-mobile-footer {
   display: none;
+}
+
+.auth-mobile-topbar {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
 }
 
 @media (max-width: 1180px) {
@@ -288,10 +392,22 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 40px 24px 28px;
+    padding: 18px 20px 26px;
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #2563eb 100%);
     color: #ffffff;
     text-align: center;
+  }
+
+  [data-theme="dark"] .auth-mobile-header {
+    background: linear-gradient(135deg, #020617 0%, #0f172a 52%, #172554 100%);
+  }
+
+  .auth-desktop-topbar {
+    display: none;
+  }
+
+  .auth-form-center {
+    padding-top: 0;
   }
 
   .auth-mobile-title {

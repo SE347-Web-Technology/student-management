@@ -5,6 +5,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import Header from "../components/Header/Header.jsx";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
 import Footer from "../components/Footer/Footer.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import { authService } from "../services/authService.js";
 import "./layout.css";
 
@@ -32,6 +33,9 @@ export default function MainLayout() {
           onClose={() => setSidebarOpen(false)}
         />
         <div className="main-layout-workspace">
+          <div className="main-layout-topbar">
+            <ThemeToggle variant="surface" />
+          </div>
           <main className="main-layout-content">
             <Outlet />
           </main>

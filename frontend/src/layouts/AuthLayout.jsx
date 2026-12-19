@@ -1,5 +1,6 @@
-// [SV1] Trang khuôn mẫu cho khu vực Đăng nhập Desktop (C01)
+// [SV1] Trang khuôn mẫu cho khu vực Đăng nhập Desktop & Mobile (C01, M01)
 import { Outlet } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle.jsx";
 import "./layout.css";
 
 const FEATURES = [
@@ -59,7 +60,7 @@ export default function AuthLayout() {
         <div className="auth-brand-content">
           <div className="auth-brand-logo">
             <div className="auth-brand-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                 <path d="M6 12v5c3 3 9 3 12 0v-5" />
               </svg>
@@ -117,8 +118,11 @@ export default function AuthLayout() {
       </aside>
 
       <header className="auth-mobile-header" aria-label="EduPortal THPT">
+        <div className="auth-mobile-topbar">
+          <ThemeToggle variant="glass" />
+        </div>
         <div className="auth-brand-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
             <path d="M6 12v5c3 3 9 3 12 0v-5" />
           </svg>
@@ -128,8 +132,13 @@ export default function AuthLayout() {
       </header>
 
       <main className="auth-form-panel">
-        <div className="auth-card">
-          <Outlet />
+        <div className="auth-desktop-topbar">
+          <ThemeToggle variant="surface" />
+        </div>
+        <div className="auth-form-center">
+          <div className="auth-card">
+            <Outlet />
+          </div>
         </div>
       </main>
 
