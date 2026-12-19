@@ -1,0 +1,231 @@
+/* [SV1] Sidebar điều hướng theo vai trò (v3 Dark-Indigo Gradient) */
+.edu-sidebar {
+  width: var(--sidebar-width);
+  min-height: calc(100vh - var(--header-height));
+  background: linear-gradient(180deg, var(--sidebar-bg-top) 0%, var(--sidebar-bg-bottom) 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 12px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  transition: width 0.2s ease, padding 0.2s ease;
+}
+
+.edu-sidebar.collapsed {
+  width: 76px;
+  padding: 16px 10px;
+}
+
+.edu-sidebar-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.edu-sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.edu-sidebar-group-title {
+  padding: 0 10px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7f93c9;
+  user-select: none;
+}
+
+.edu-sidebar.collapsed .edu-sidebar-group-title {
+  display: none;
+}
+
+.edu-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.edu-nav-item {
+  position: relative;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c7d2fe;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.edu-nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.edu-nav-item.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 600;
+  padding-left: 10px;
+}
+
+.edu-nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  background: #60a5fa;
+}
+
+.edu-sidebar.collapsed .edu-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.edu-nav-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--item-bg, rgba(96, 165, 250, 0.18));
+  color: var(--item-color, #60a5fa);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.edu-nav-item.active .edu-nav-icon-box {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.edu-nav-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edu-nav-code {
+  font-size: 10px;
+  font-weight: 500;
+  color: #7f93c9;
+  flex-shrink: 0;
+}
+
+.edu-nav-item.active .edu-nav-code {
+  color: #a5b4fc;
+}
+
+.edu-sidebar.collapsed .edu-nav-label,
+.edu-sidebar.collapsed .edu-nav-code {
+  display: none;
+}
+
+/* Đáy Sidebar: Thẻ Năm học + Trợ giúp & Nút thu gọn */
+.edu-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.edu-year-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.edu-year-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.edu-year-sub {
+  font-size: 11px;
+  color: #a5b4fc;
+}
+
+.edu-sidebar.collapsed .edu-year-card {
+  display: none;
+}
+
+.edu-sidebar-util {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
+
+.edu-sidebar.collapsed .edu-sidebar-util {
+  justify-content: center;
+}
+
+.edu-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #c7d2fe;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.edu-help-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.edu-help-btn svg {
+  color: #a5b4fc;
+}
+
+.edu-sidebar.collapsed .edu-help-btn {
+  display: none;
+}
+
+.edu-collapse-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7d2fe;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.2s ease;
+}
+
+.edu-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.edu-sidebar.collapsed .edu-collapse-btn svg {
+  transform: rotate(180deg);
+}
