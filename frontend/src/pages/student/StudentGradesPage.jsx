@@ -5,10 +5,14 @@ import { loadStudentGrades } from "./studentScope.js";
 import { formatAverage } from "./gradeSummary.js";
 import { SubjectClassification, useGradeCards } from "./GradePresentation.jsx";
 
+function displayScore(score) {
+  return score == null || score === "" ? "—" : score;
+}
+
 const scoreColumns = [
-  { key: "thuongXuyen", title: "Thường xuyên", render: (row) => row.thuongXuyen?.map((score) => score ?? "—").join(", ") || "—" },
-  { key: "giuaKy", title: "Giữa kỳ", render: (row) => row.giuaKy ?? "—" },
-  { key: "cuoiKy", title: "Cuối kỳ", render: (row) => row.cuoiKy ?? "—" },
+  { key: "thuongXuyen", title: "Thường xuyên", render: (row) => row.thuongXuyen?.map(displayScore).join(", ") || "—" },
+  { key: "giuaKy", title: "Giữa kỳ", render: (row) => displayScore(row.giuaKy) },
+  { key: "cuoiKy", title: "Cuối kỳ", render: (row) => displayScore(row.cuoiKy) },
   { key: "diemTrungBinh", title: "ĐTB môn", render: (row) => formatAverage(row.diemTrungBinh) },
   { key: "xepLoai", title: "Xếp loại", render: (row) => <SubjectClassification row={row} /> },
 ];
