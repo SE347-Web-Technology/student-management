@@ -8,6 +8,7 @@ import { gradeService } from "../../services/gradeService.js";
 import { studentService } from "../../services/studentService.js";
 import {
   isCurrentSession,
+  isSchoolDate,
   loadForSession,
   positiveId,
   readSession,
@@ -77,12 +78,36 @@ export function loadAttendance(semester) {
   );
 }
 
-export async function loadDisciplineRows(hocsinhId) {
+export function sameDisciplineRecord(row, expected) {
+  return positiveId(row.hocsinhId) === positiveId(expected.hocsinhId) &&
+    row.loai === expected.loai && row.noiDung === expected.noiDung &&
+    (row.hinhThuc ?? "") === (expected.hinhThuc ?? "") && row.ngayGhinhan === expected.ngayGhinhan;
+}
+
+export async function loadDisciplineRows(studentId) {
+  const hocsinhId = positiveId(studentId);
+  if (!hocsinhId) throw new Error("Mã học sinh không hợp lệ.");
   const groups = await Promise.all(["KHEN_THUONG", "KY_LUAT"].map(async (loai) => {
-    const rows = studentRows(await disciplineService.getAll({ hocsinhId, loai }), hocsinhId);
-    if (rows.some((row) => row.loai !== loai)) throw new Error("Loại ghi nhận trả về không hợp lệ.");
+    const result = await disciplineService.getAll({ hocsinhId, loai });
+    if (result?.success === false) throw new Error(result.message || "Không tải được ghi nhận.");
+    const rows = studentRows(result?.success === true ? result.data : result, hocsinhId);
+    for (const row of rows) {
+      if (row.loai !== loai || !positiveId(row.id) || !isSchoolDate(row.ngayGhinhan) ||
+          typeof row.noiDung !== "string" || !row.noiDung.trim() ||
+          (row.hinhThuc != null && typeof row.hinhThuc !== "string")) {
+        throw new Error("Dữ liệu ghi nhận trả về không hợp lệ.");
+      }
+    }
     return rows;
   }));
-  return [...new Map(groups.flat().map((row) => [row.id, row])).values()]
-    .sort((a, b) => b.ngayGhinhan.localeCompare(a.ngayGhinhan));
+
+  const records = new Map();
+  for (const row of groups.flat()) {
+    const id = positiveId(row.id);
+    if (records.has(id) && !sameDisciplineRecord(records.get(id), row)) {
+      throw new Error("Lịch sử có các ghi nhận mâu thuẫn cùng mã.");
+    }
+    records.set(id, row);
+  }
+  return [...records.values()].sort((a, b) => b.ngayGhinhan.localeCompare(a.ngayGhinhan));
 }

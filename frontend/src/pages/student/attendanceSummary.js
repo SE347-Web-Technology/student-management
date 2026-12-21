@@ -1,12 +1,6 @@
-import { positiveId, selectSemester, semesterNumber } from "./academicScope.js";
+import { isSchoolDate, positiveId, selectSemester, semesterNumber } from "./academicScope.js";
 
 export const UNKNOWN_ATTENDANCE_TERM = "Chưa xác định được học kỳ điểm danh";
-
-function isSchoolDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
 
 export function summarizeAttendance(history, semester) {
   const assignments = new Map();

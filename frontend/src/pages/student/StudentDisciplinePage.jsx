@@ -1,5 +1,5 @@
 // [SV3] Xem thông tin Kỷ luật – Khen thưởng cá nhân (P04)
-import { DataTable } from "../../components/index.js";
+import DisciplineHistory from "./DisciplineHistory.jsx";
 import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
 import { loadDisciplineRows, loadStudentData } from "./studentScope.js";
 
@@ -18,29 +18,12 @@ function StudentDiscipline({ user }) {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Kỷ luật – Khen thưởng cá nhân (P04)</h1>
-          <p className="page-subtitle">Thông tin ghi nhận thành tích và rèn luyện trong năm học</p>
+          <h1 className="page-title">Kỷ luật – Khen thưởng cá nhân</h1>
         </div>
       </div>
       <div className="card">
-        <DataTable
-          data={items}
-          emptyText="Chưa có ghi nhận"
-          columns={[
-            {
-              key: "loai",
-              title: "Loại",
-              render: (r) => (
-                <span className={`badge ${r.loai === "KHEN_THUONG" ? "badge-success" : "badge-warning"}`}>
-                  {r.loai === "KHEN_THUONG" ? "Khen thưởng" : "Kỷ luật"}
-                </span>
-              ),
-            },
-            { key: "noiDung", title: "Nội dung" },
-            { key: "hinhThuc", title: "Hình thức" },
-            { key: "ngayGhinhan", title: "Ngày ghi nhận" },
-          ]}
-        />
+        <h2 className="card-title">Lịch sử ghi nhận</h2>
+        <DisciplineHistory items={items} />
       </div>
     </div>
   );
