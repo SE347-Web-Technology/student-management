@@ -3,15 +3,15 @@ import { SelectField } from "../../components/index.js";
 import { ScopedPage, ScopeStatus, useScopedResource } from "../student/ScopedPage.jsx";
 import { assignmentLabel, loadTeacherScope, resolveAssignment } from "./teacherScope.js";
 
-export default function TeacherAssignmentPage({ title, children }) {
+export default function TeacherAssignmentPage({ title, children, disabled = false }) {
   return (
     <ScopedPage role="GIAO_VIEN">
-      {(user) => <AssignmentPicker user={user} title={title}>{children}</AssignmentPicker>}
+      {(user) => <AssignmentPicker user={user} title={title} disabled={disabled}>{children}</AssignmentPicker>}
     </ScopedPage>
   );
 }
 
-function AssignmentPicker({ user, title, children }) {
+function AssignmentPicker({ user, title, children, disabled }) {
   const scope = useScopedResource(user, loadTeacherScope);
   const [params, setParams] = useSearchParams();
   const selection = params.get("phancongId") ?? "";
@@ -23,7 +23,7 @@ function AssignmentPicker({ user, title, children }) {
         <p role="status">Bạn chưa được phân công lớp nào.</p>
       ) : (
         <>
-          <SelectField label="Phân công" aria-label="Phân công" value={assignment?.id ?? ""}
+          <SelectField label="Phân công" aria-label="Phân công" disabled={disabled} value={assignment?.id ?? ""}
             options={[
               { value: "", label: "Chọn lớp · môn · học kỳ" },
               ...scope.assignments.map((row) => ({ value: row.id, label: assignmentLabel(row) })),
