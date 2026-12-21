@@ -32,7 +32,7 @@
   }
 }
 
-.sv3-grades-page .page-title,
+.sv3-grades-page .sv3-page > div > .page-title,
 .sv3-grades-page .sv3-grade-editor {
   margin-bottom: 16px;
 }
@@ -59,14 +59,55 @@
   vertical-align: top;
 }
 
-.sv3-grade-actions + div,
-.sv3-grade-actions:last-child {
-  margin-top: 16px;
+.sv3-grade-editor > * + * {
+  margin-block-start: 16px;
+}
+
+@media (min-width: 601px) {
+  .sv3-grades-page .page-title {
+    font-size: 1.5rem;
+  }
+
+  .sv3-grades-page th {
+    font-size: 0.75rem;
+  }
+
+  .sv3-grades-page td:first-child {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Chừa chỗ cho tài khoản và hai nút trong header cố định của SV1. */
+  .main-layout:has(.sv3-page) > header .mobile-menu-btn + div {
+    display: none;
+  }
+
+  .main-layout:has(.sv3-page) > header > div:last-child,
+  .main-layout:has(.sv3-page) > header > div:last-child > div {
+    min-width: 0;
+  }
+
+  .main-layout:has(.sv3-page) > header > div:last-child > div > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .main-layout:has(.sv3-page) > header button {
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 600px) {
-  .main-layout-content:has(> .sv3-grades-page) {
+  .main-layout-content:has(.sv3-page) {
     padding-inline: 16px !important;
+    overflow-wrap: anywhere;
+  }
+
+  .sv3-page :is(input, select, button) {
+    scroll-margin-top: calc(var(--header-height) + 8px);
   }
 
   .sv3-grades-page select {

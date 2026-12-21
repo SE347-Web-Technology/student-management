@@ -10,9 +10,11 @@ export function ScopedPage({ role, children }) {
   }, []);
 
   const session = readSession(role);
-  if (session.status !== "ready") return <ScopeStatus status={session.status} />;
+  if (session.status !== "ready") {
+    return <div className="sv3-page"><ScopeStatus status={session.status} /></div>;
+  }
   const { user } = session;
-  return <div key={`${user.role}:${user.id}:${user.linkedId}`}>{children(user)}</div>;
+  return <div className="sv3-page" key={`${user.role}:${user.id}:${user.linkedId}`}>{children(user)}</div>;
 }
 
 export function useScopedResource(user, load) {
