@@ -1,8 +1,7 @@
 // [SV3] Tra cứu lịch sử điểm danh cá nhân (P03)
-import { useEffect, useState } from "react";
 import { DataTable, StatCard } from "../../components/index.js";
-import { attendanceService } from "../../services/attendanceService.js";
-import { authService } from "../../services/authService.js";
+import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
+import { absentCount, loadAttendance } from "./studentScope.js";
 
 const STATUS_LABEL = {
   CO_MAT: { text: "Có mặt", cls: "badge-success" },
@@ -11,15 +10,16 @@ const STATUS_LABEL = {
 };
 
 export default function StudentAttendancePage() {
-  const [rows, setRows] = useState([]);
-  const user = authService.getCurrentUser();
+  return <ScopedPage role="PHU_HUYNH">{(user) => <StudentAttendance user={user} />}</ScopedPage>;
+}
 
-  useEffect(() => {
-    attendanceService.getByStudent(user?.linkedId || 1).then(setRows);
-  }, []);
+function StudentAttendance({ user }) {
+  const result = useScopedResource(user, loadAttendance);
+  if (result.status !== "ready") return <ScopeStatus {...result} />;
+  const rows = result.data;
 
-  const present = rows.filter((r) => r.trangThai === "CO_MAT").length;
-  const absent = rows.length - present;
+  const present = rows.filter((row) => row.trangThai === "CO_MAT").length;
+  const absent = absentCount(rows);
 
   return (
     <div>
@@ -38,6 +38,7 @@ export default function StudentAttendancePage() {
       <div className="card">
         <DataTable
           data={rows}
+          emptyText="Chưa có lịch sử điểm danh"
           columns={[
             { key: "ngay", title: "Ngày học" },
             { key: "tenMon", title: "Môn học" },

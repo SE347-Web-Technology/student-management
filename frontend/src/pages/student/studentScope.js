@@ -1,3 +1,6 @@
+import { attendanceService } from "../../services/attendanceService.js";
+import { disciplineService } from "../../services/disciplineService.js";
+import { calcSubjectAverage, classifyGrade } from "../../utils/gradeCalculator.js";
 import { gradeService } from "../../services/gradeService.js";
 import { studentService } from "../../services/studentService.js";
 import {
@@ -36,5 +39,47 @@ export async function loadStudentGrades(semester) {
   if (!Array.isArray(data) || data.some((row) => positiveId(row?.hocsinhId) !== user.linkedId)) {
     throw new Error("Bảng điểm không hợp lệ cho học sinh được liên kết.");
   }
-  return { user, ...selectSemester(data, hocky) };
+  const term = selectSemester(data, hocky);
+  if (!term.rows) return { user, ...term };
+  const rows = term.rows.map((row) => {
+    const diemTrungBinh = calcSubjectAverage(row.thuongXuyen, row.giuaKy, row.cuoiKy);
+    return { ...row, diemTrungBinh, xepLoai: classifyGrade(diemTrungBinh) };
+  });
+  return { user, ...term, rows };
+}
+
+export function studentRows(rows, id) {
+  if (!Array.isArray(rows) || rows.some((row) => positiveId(row?.hocsinhId) !== id)) {
+    throw new Error("Dữ liệu trả về không khớp với học sinh được liên kết.");
+  }
+  return rows;
+}
+
+export function semesterAverage(rows) {
+  const averages = rows
+    .map(({ diemTrungBinh }) => diemTrungBinh)
+    .filter(Number.isFinite);
+  return averages.length
+    ? Number((averages.reduce((total, value) => total + value, 0) / averages.length).toFixed(1))
+    : null;
+}
+
+export function absentCount(rows) {
+  return rows.filter(({ trangThai }) =>
+    trangThai === "VANG_CO_PHEP" || trangThai === "VANG_KHONG_PHEP"
+  ).length;
+}
+
+export function loadAttendance() {
+  return loadStudentData(async (id) => studentRows(await attendanceService.getByStudent(id), id));
+}
+
+export async function loadDisciplineRows(hocsinhId) {
+  const groups = await Promise.all(["KHEN_THUONG", "KY_LUAT"].map(async (loai) => {
+    const rows = studentRows(await disciplineService.getAll({ hocsinhId, loai }), hocsinhId);
+    if (rows.some((row) => row.loai !== loai)) throw new Error("Loại ghi nhận trả về không hợp lệ.");
+    return rows;
+  }));
+  return [...new Map(groups.flat().map((row) => [row.id, row])).values()]
+    .sort((a, b) => b.ngayGhinhan.localeCompare(a.ngayGhinhan));
 }
