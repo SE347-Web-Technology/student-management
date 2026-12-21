@@ -2,6 +2,7 @@ import { attendanceService } from "../../services/attendanceService.js";
 import { disciplineService } from "../../services/disciplineService.js";
 import { catalogService } from "../../services/catalogService.js";
 import { isValidScore } from "../../utils/validators.js";
+import { summarizeAttendance } from "./attendanceSummary.js";
 import { summarizeGrades } from "./gradeSummary.js";
 import { gradeService } from "../../services/gradeService.js";
 import { studentService } from "../../services/studentService.js";
@@ -70,14 +71,10 @@ export function studentRows(rows, id) {
   return rows;
 }
 
-export function absentCount(rows) {
-  return rows.filter(({ trangThai }) =>
-    trangThai === "VANG_CO_PHEP" || trangThai === "VANG_KHONG_PHEP"
-  ).length;
-}
-
-export function loadAttendance() {
-  return loadStudentData(async (id) => studentRows(await attendanceService.getByStudent(id), id));
+export function loadAttendance(semester) {
+  return loadStudentData(async (id) =>
+    summarizeAttendance(studentRows(await attendanceService.getByStudent(id), id), semester)
+  );
 }
 
 export async function loadDisciplineRows(hocsinhId) {

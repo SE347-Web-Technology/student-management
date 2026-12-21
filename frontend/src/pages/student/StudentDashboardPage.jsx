@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
 import { SelectField, StatCard } from "../../components/index.js";
 import { formatAverage } from "./gradeSummary.js";
-import { selectSemester } from "./academicScope.js";
+import { UNKNOWN_ATTENDANCE_TERM } from "./attendanceSummary.js";
 import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
-import { absentCount, loadAttendance, loadStudentGrades, loadStudentScope } from "./studentScope.js";
+import { loadAttendance, loadStudentGrades, loadStudentScope } from "./studentScope.js";
 
 export default function StudentDashboardPage() {
   return <ScopedPage role="PHU_HUYNH">{(user) => <StudentDashboard user={user} />}</ScopedPage>;
@@ -39,8 +39,8 @@ function StudentSummary({ user, student }) {
   const [semester, setSemester] = useState(1);
   const loadGrades = useCallback(() => loadStudentGrades(semester), [semester]);
   const grades = useScopedResource(user, loadGrades);
-  const attendance = useScopedResource(user, loadAttendance);
-  const termAttendance = attendance.status === "ready" ? selectSemester(attendance.data, semester) : null;
+  const loadTermAttendance = useCallback(() => loadAttendance(semester), [semester]);
+  const attendance = useScopedResource(user, loadTermAttendance);
   return (
     <>
       <SelectField label="Học kỳ" aria-label="Học kỳ" value={semester}
@@ -50,8 +50,8 @@ function StudentSummary({ user, student }) {
         <StatCard title="Lớp đang học" value={student.tenLop ?? "—"} subtitle={`Mã HS: #${student.id}`} />
         <StatCard title="Điểm trung bình học kỳ" value={formatAverage(grades.average)}
           subtitle={grades.status === "ready" ? grades.classification : undefined} />
-        <StatCard title="Số buổi vắng" value={termAttendance?.rows ? absentCount(termAttendance.rows) : "—"}
-          subtitle={termAttendance?.status === "unknown-semester" ? "Chưa có dữ liệu xác định học kỳ điểm danh" : undefined} />
+        <StatCard title="Số buổi vắng" value={attendance.data?.absent ?? "—"}
+          subtitle={attendance.data?.status === "unknown-semester" ? UNKNOWN_ATTENDANCE_TERM : undefined} />
       </div>
       {grades.status === "empty" && <p role="status">Học kỳ này chưa có bảng điểm.</p>}
       {!grades.rows && <ScopeStatus {...grades} />}
