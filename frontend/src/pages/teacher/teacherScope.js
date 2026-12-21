@@ -1,4 +1,5 @@
 import { catalogService } from "../../services/catalogService.js";
+import { studentService } from "../../services/studentService.js";
 import {
   isCurrentSession,
   loadForSession,
@@ -67,4 +68,37 @@ export function resolveAssignment(scope, selection) {
       row.hocky === semesterNumber(hocky);
   });
   return matches.length === 1 ? matches[0] : null;
+}
+
+export function assignmentLabel(row) {
+  return `${row.tenLop} · ${row.tenMon} · Học kỳ ${row.hocky}`;
+}
+
+export async function loadClassStudents(lopId) {
+  if (!positiveId(lopId)) throw new Error("Lớp không hợp lệ.");
+  const students = await studentService.getAll({ lopId });
+  if (!Array.isArray(students)) throw new Error("Danh sách học sinh không hợp lệ.");
+  const roster = students.filter((row) => positiveId(row?.lopId) === lopId);
+  const ids = new Set(roster.map((row) => positiveId(row.id)));
+  if (ids.has(null) || ids.size !== roster.length) {
+    throw new Error("Danh sách lớp có mã học sinh thiếu hoặc trùng.");
+  }
+  return roster;
+}
+
+// Quyền và sĩ số có thể thay đổi sau khi mở trang.
+export async function checkCurrentRoster(user, assignment, rows) {
+  const scope = await loadTeacherScope();
+  if (!isCurrentSession(user) || !resolveAssignment(scope, assignment)) {
+    throw new Error("Phân công đã thay đổi. Vui lòng tải lại trang.");
+  }
+  const roster = await loadClassStudents(assignment.lopId);
+  const ids = new Set(roster.map((student) => positiveId(student.id)));
+  if (ids.size !== rows.length || rows.some((row) => !ids.has(positiveId(row.hocsinhId)))) {
+    throw new Error("Danh sách lớp đã thay đổi. Vui lòng tải lại trang.");
+  }
+}
+
+export function verifyWrite(result) {
+  if (result?.success === false) throw new Error(result.message || "Không lưu được dữ liệu.");
 }

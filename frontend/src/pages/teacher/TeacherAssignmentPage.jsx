@@ -1,0 +1,38 @@
+import { useSearchParams } from "react-router-dom";
+import { SelectField } from "../../components/index.js";
+import { ScopedPage, ScopeStatus, useScopedResource } from "../student/ScopedPage.jsx";
+import { assignmentLabel, loadTeacherScope, resolveAssignment } from "./teacherScope.js";
+
+export default function TeacherAssignmentPage({ title, children }) {
+  return (
+    <ScopedPage role="GIAO_VIEN">
+      {(user) => <AssignmentPicker user={user} title={title}>{children}</AssignmentPicker>}
+    </ScopedPage>
+  );
+}
+
+function AssignmentPicker({ user, title, children }) {
+  const scope = useScopedResource(user, loadTeacherScope);
+  const [params, setParams] = useSearchParams();
+  const selection = params.get("phancongId") ?? "";
+  const assignment = resolveAssignment(scope, { phancongId: selection });
+  return (
+    <div>
+      <h1 className="page-title">{title}</h1>
+      {scope.status !== "ready" ? <ScopeStatus {...scope} /> : !scope.assignments.length ? (
+        <p role="status">Bạn chưa được phân công lớp nào.</p>
+      ) : (
+        <>
+          <SelectField label="Phân công" aria-label="Phân công" value={assignment?.id ?? ""}
+            options={[
+              { value: "", label: "Chọn lớp · môn · học kỳ" },
+              ...scope.assignments.map((row) => ({ value: row.id, label: assignmentLabel(row) })),
+            ]}
+            onChange={(event) => setParams(event.target.value ? { phancongId: event.target.value } : {})} />
+          {selection && !assignment && <p role="alert">Phân công đã chọn không hợp lệ.</p>}
+          {assignment && <div key={assignment.id}>{children(user, scope, assignment)}</div>}
+        </>
+      )}
+    </div>
+  );
+}
