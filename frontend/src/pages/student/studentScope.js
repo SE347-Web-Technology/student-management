@@ -1,9 +1,12 @@
 import { attendanceService } from "../../services/attendanceService.js";
 import { disciplineService } from "../../services/disciplineService.js";
-import { calcSubjectAverage, classifyGrade } from "../../utils/gradeCalculator.js";
+import { catalogService } from "../../services/catalogService.js";
+import { isValidScore } from "../../utils/validators.js";
+import { summarizeGrades } from "./gradeSummary.js";
 import { gradeService } from "../../services/gradeService.js";
 import { studentService } from "../../services/studentService.js";
 import {
+  isCurrentSession,
   loadForSession,
   positiveId,
   readSession,
@@ -41,11 +44,23 @@ export async function loadStudentGrades(semester) {
   }
   const term = selectSemester(data, hocky);
   if (!term.rows) return { user, ...term };
-  const rows = term.rows.map((row) => {
-    const diemTrungBinh = calcSubjectAverage(row.thuongXuyen, row.giuaKy, row.cuoiKy);
-    return { ...row, diemTrungBinh, xepLoai: classifyGrade(diemTrungBinh) };
-  });
-  return { user, ...term, rows };
+  if (!term.rows.length) return { user, ...term, ...summarizeGrades([]) };
+  const subjects = new Set();
+  for (const row of term.rows) {
+    const subjectId = positiveId(row.monhocId);
+    if (!subjectId || subjects.has(subjectId)) throw new Error("Bảng điểm thiếu hoặc trùng mã môn học.");
+    subjects.add(subjectId);
+    const tx = row.thuongXuyen ?? [];
+    if (!Array.isArray(tx) || [...tx, row.giuaKy, row.cuoiKy].some((score) =>
+      score != null && score !== "" && !isValidScore(score)
+    )) {
+      throw new Error("Điểm thành phần không hợp lệ.");
+    }
+  }
+  const rules = await catalogService.getRules();
+  if (!isCurrentSession(user)) return { status: "stale" };
+  if (!Number.isFinite(rules?.diemDatMon)) throw new Error("Chưa có ngưỡng đạt hợp lệ.");
+  return { user, ...term, ...summarizeGrades(term.rows, rules.diemDatMon) };
 }
 
 export function studentRows(rows, id) {
@@ -53,15 +68,6 @@ export function studentRows(rows, id) {
     throw new Error("Dữ liệu trả về không khớp với học sinh được liên kết.");
   }
   return rows;
-}
-
-export function semesterAverage(rows) {
-  const averages = rows
-    .map(({ diemTrungBinh }) => diemTrungBinh)
-    .filter(Number.isFinite);
-  return averages.length
-    ? Number((averages.reduce((total, value) => total + value, 0) / averages.length).toFixed(1))
-    : null;
 }
 
 export function absentCount(rows) {

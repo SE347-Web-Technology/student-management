@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
 import { SelectField, StatCard } from "../../components/index.js";
-import { classifyGrade } from "../../utils/gradeCalculator.js";
+import { formatAverage } from "./gradeSummary.js";
 import { selectSemester } from "./academicScope.js";
 import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
-import { absentCount, loadAttendance, loadStudentGrades, loadStudentScope, semesterAverage } from "./studentScope.js";
+import { absentCount, loadAttendance, loadStudentGrades, loadStudentScope } from "./studentScope.js";
 
 export default function StudentDashboardPage() {
   return <ScopedPage role="PHU_HUYNH">{(user) => <StudentDashboard user={user} />}</ScopedPage>;
@@ -40,7 +40,6 @@ function StudentSummary({ user, student }) {
   const loadGrades = useCallback(() => loadStudentGrades(semester), [semester]);
   const grades = useScopedResource(user, loadGrades);
   const attendance = useScopedResource(user, loadAttendance);
-  const avg = grades.rows ? semesterAverage(grades.rows) : null;
   const termAttendance = attendance.status === "ready" ? selectSemester(attendance.data, semester) : null;
   return (
     <>
@@ -49,8 +48,8 @@ function StudentSummary({ user, student }) {
         options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />
       <div className="grid-stats">
         <StatCard title="Lớp đang học" value={student.tenLop ?? "—"} subtitle={`Mã HS: #${student.id}`} />
-        <StatCard title="Điểm trung bình học kỳ" value={avg ?? "—"}
-          subtitle={grades.rows ? classifyGrade(avg) : undefined} />
+        <StatCard title="Điểm trung bình học kỳ" value={formatAverage(grades.average)}
+          subtitle={grades.status === "ready" ? grades.classification : undefined} />
         <StatCard title="Số buổi vắng" value={termAttendance?.rows ? absentCount(termAttendance.rows) : "—"}
           subtitle={termAttendance?.status === "unknown-semester" ? "Chưa có dữ liệu xác định học kỳ điểm danh" : undefined} />
       </div>

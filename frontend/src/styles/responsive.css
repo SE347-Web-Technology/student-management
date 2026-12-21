@@ -31,3 +31,91 @@
     width: 100%;
   }
 }
+
+.sv3-grades-page .page-title,
+.sv3-grades-page .sv3-grade-editor {
+  margin-bottom: 16px;
+}
+
+.sv3-grades-page .sv3-grade-editor,
+.sv3-grades-page .sv3-grade-table {
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+
+.sv3-grade-note {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.sv3-grades-page td:first-child {
+  min-width: 9rem;
+  overflow-wrap: anywhere;
+}
+
+.sv3-grade-editor td:has(input) {
+  min-width: 86px;
+  vertical-align: top;
+}
+
+.sv3-grade-actions + div,
+.sv3-grade-actions:last-child {
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .main-layout-content:has(> .sv3-grades-page) {
+    padding-inline: 16px !important;
+  }
+
+  .sv3-grades-page select {
+    width: 100%;
+  }
+
+  .sv3-grades-page .sv3-grade-editor {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    margin-bottom: calc(16px + var(--sv3-keyboard-inset));
+  }
+
+  .sv3-grade-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .sv3-grade-cards .card {
+    margin-bottom: 0;
+  }
+
+  .sv3-grade-cards h2 {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .sv3-grade-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-block: 12px;
+  }
+
+  .sv3-grade-fields dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sv3-grade-fields dt {
+    color: var(--color-text-muted);
+  }
+
+  .sv3-grade-outcome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
