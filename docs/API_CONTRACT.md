@@ -83,6 +83,7 @@ Tài liệu này là hợp đồng chung giữa **Frontend (`SV1`, `SV2`, `SV3`)
   - Request: `{ "username": "hs03", "password": "123", "role": "PHU_HUYNH", "linkedId": 3 }`
   - Logic: Tạo dòng trong `TAIKHOAN` (hash bcrypt). Nếu `role = GIAO_VIEN`, cập nhật `GIAOVIEN.taikhoan_id`; nếu `role = PHU_HUYNH`, cập nhật `HOCSINH.taikhoan_id`.
 - `PATCH /api/accounts/{id}/status` -> Đổi trạng thái khóa/mở khóa `{ isActive: true | false }`
+  - Trả `409` nếu khóa tài khoản Giáo vụ cuối cùng đang hoạt động hoặc mở khóa tài khoản giáo viên, phụ huynh đã mất hồ sơ liên kết.
 
 ### 3. Quản lý hồ sơ học sinh (`student` – bảng `HOCSINH`)
 - `GET /api/students?keyword=&lopId=` -> `[{ id, hoTen, ngaySinh, gioiTinh, diaChi, tenPhuHuynh, quanHePhuHuynh, sdtPhuHuynh, email, lopId, tenLop, taikhoanId }]`
@@ -94,6 +95,16 @@ Tài liệu này là hợp đồng chung giữa **Frontend (`SV1`, `SV2`, `SV3`)
 ### 4. Quản lý giáo viên (`teacher` – bảng `GIAOVIEN`)
 - `GET /api/teachers` -> `[{ id, hoTen, taikhoanId, username }]`
 - `POST /api/teachers` -> `{ hoTen }`
+- `GET /api/teachers?keyword=...` tìm theo tên, mã hồ sơ hoặc tên đăng nhập.
+- `GET /api/teachers/{id}`, `PUT /api/teachers/{id}` với `{ hoTen }`, `DELETE /api/teachers/{id}` hoàn thiện phần quản lý hồ sơ giáo viên.
+
+### Phân quyền khi dùng API thật
+
+- Giáo vụ quản lý tài khoản, hồ sơ và dữ liệu toàn trường.
+- Giáo viên xem học sinh của lớp mình dạy hoặc chủ nhiệm. Việc nhập điểm và điểm danh gắn với đúng phân công giảng dạy.
+- Học sinh / Phụ huynh xem hồ sơ, điểm, điểm danh và kỷ luật của học sinh được liên kết với tài khoản.
+- API SV4 trả JSON trực tiếp như các ví dụ trên. Tạo thành công trả `201`, xóa thành công trả `204`. Hồ sơ có dữ liệu học vụ tham chiếu trả `409` khi xóa. Khi xóa được hồ sơ có tài khoản liên kết, hệ thống khóa tài khoản và thu hồi các phiên.
+- Token có thời hạn 2 giờ. Đăng xuất kết thúc phiên hiện tại. Khóa tài khoản kết thúc mọi phiên của tài khoản đó.
 
 ---
 
