@@ -1,6 +1,7 @@
 // [SV1 & SV2] Thanh điều hướng Sidebar phân nhóm theo 3 vai trò (Dark-Indigo Gradient v3)
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useTheme } from "../../context/ThemeContext.jsx";
 import "./Sidebar.css";
 
 const ICONS = {
@@ -128,7 +129,21 @@ const GROUPS_BY_ROLE = {
 
 export default function Sidebar({ role, isOpen, onClose }) {
   const [collapsed, setCollapsed] = useState(false);
+  const { theme } = useTheme();
   const groups = GROUPS_BY_ROLE[role] || [];
+
+  const yearCardTitle =
+    theme === "tet"
+      ? "🧧 Chúc Mừng Năm Mới"
+      : theme === "winter"
+      ? "🎄 Giáng Sinh An Lành"
+      : "Năm học 2026–2027";
+  const yearCardSub =
+    theme === "tet"
+      ? "Xuân 2026 • Học kỳ 2"
+      : theme === "winter"
+      ? "Mùa Đông 2026 • Học kỳ 1"
+      : "Học kỳ đang diễn ra: HK1";
 
   const handleHelp = () => {
     window.alert(
@@ -179,8 +194,8 @@ export default function Sidebar({ role, isOpen, onClose }) {
 
       <div className="edu-sidebar-bottom">
         <div className="edu-year-card">
-          <div className="edu-year-title">Năm học 2026–2027</div>
-          <div className="edu-year-sub">Học kỳ đang diễn ra: HK1</div>
+          <div className="edu-year-title">{yearCardTitle}</div>
+          <div className="edu-year-sub">{yearCardSub}</div>
         </div>
 
         <div className="edu-sidebar-util">

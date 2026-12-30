@@ -1,6 +1,7 @@
 // [SV1] Trang khuôn mẫu cho khu vực Đăng nhập Desktop & Mobile (C01, M01)
 import { Outlet } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle.jsx";
+import SeasonalEffects from "./SeasonalEffects.jsx";
 import "./layout.css";
 
 const FEATURES = [
@@ -52,6 +53,7 @@ const STATS = [
 export default function AuthLayout() {
   return (
     <div className="auth-layout">
+      <SeasonalEffects />
       <aside className="auth-brand-panel" aria-label="Giới thiệu hệ thống">
         <div className="auth-orb auth-orb-1" aria-hidden="true" />
         <div className="auth-orb auth-orb-2" aria-hidden="true" />

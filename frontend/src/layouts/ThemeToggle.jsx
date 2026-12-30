@@ -1,5 +1,12 @@
-// [SV1] Nút chuyển đổi giao diện Sáng / Tối (dùng trong AuthLayout và MainLayout)
+// [SV1] Nút chuyển đổi 4 chế độ giao diện: Sáng / Tối / Tết / Mùa Đông
 import { useTheme } from "../context/ThemeContext.jsx";
+
+const THEME_OPTIONS = [
+  { key: "light", label: "Sáng", icon: "☀️" },
+  { key: "dark", label: "Tối", icon: "🌙" },
+  { key: "tet", label: "Tết", icon: "🧧" },
+  { key: "winter", label: "Đông", icon: "❄️" },
+];
 
 export default function ThemeToggle({ variant = "surface" }) {
   const { theme, setTheme } = useTheme();
@@ -8,32 +15,22 @@ export default function ThemeToggle({ variant = "surface" }) {
     <div
       className={`theme-toggle theme-toggle-${variant}`}
       role="group"
-      aria-label="Chuyển đổi giao diện Sáng / Tối"
+      aria-label="Chuyển đổi giao diện Sáng / Tối / Tết / Mùa Đông"
     >
-      <button
-        type="button"
-        className={`theme-toggle-opt ${theme === "light" ? "active" : ""}`}
-        onClick={() => setTheme("light")}
-        aria-pressed={theme === "light"}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-        <span>Sáng</span>
-      </button>
-
-      <button
-        type="button"
-        className={`theme-toggle-opt ${theme === "dark" ? "active" : ""}`}
-        onClick={() => setTheme("dark")}
-        aria-pressed={theme === "dark"}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-        <span>Tối</span>
-      </button>
+      {THEME_OPTIONS.map((opt) => (
+        <button
+          key={opt.key}
+          type="button"
+          className={`theme-toggle-opt ${theme === opt.key ? "active" : ""}`}
+          onClick={() => setTheme(opt.key)}
+          aria-pressed={theme === opt.key}
+        >
+          <span className="theme-toggle-emoji" aria-hidden="true">
+            {opt.icon}
+          </span>
+          <span>{opt.label}</span>
+        </button>
+      ))}
     </div>
   );
 }

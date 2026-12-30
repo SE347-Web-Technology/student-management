@@ -158,6 +158,45 @@ a {
   background: var(--color-danger-bg);
 }
 
+/* [SV1] Đồng bộ Header, Bảng & Hiệu ứng chuyển cảnh mượt cho cả 4 Theme (Sáng / Tối / Tết / Đông) */
+.main-layout > header {
+  background: var(--header-bg) !important;
+  transition: background 0.25s ease;
+}
+
+.main-layout > header .btn-outline {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.main-layout > header .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="tet"] table thead tr {
+  background: #fef3c7 !important;
+}
+
+[data-theme="winter"] table thead tr {
+  background: #e0f2fe !important;
+}
+
+@keyframes pageFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.main-layout-content > * {
+  animation: pageFadeInUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* [SV1] Đồng bộ Dark Mode cho toàn bộ bảng, input, select, nút và header dùng chung */
 [data-theme="dark"] .main-layout > header {
   background: linear-gradient(135deg, #090f24 0%, #172554 100%) !important;

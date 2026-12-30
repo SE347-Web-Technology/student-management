@@ -127,6 +127,26 @@
   background: linear-gradient(135deg, #020617 0%, #0f172a 52%, #172554 100%);
 }
 
+[data-theme="tet"] .auth-brand-panel,
+[data-theme="tet"] .auth-mobile-header {
+  background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 52%, #ea580c 100%);
+}
+
+[data-theme="winter"] .auth-brand-panel,
+[data-theme="winter"] .auth-mobile-header {
+  background: linear-gradient(135deg, #082f49 0%, #0f3d3e 52%, #0284c7 100%);
+}
+
+[data-theme="tet"] .theme-toggle-surface .theme-toggle-opt.active {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+[data-theme="winter"] .theme-toggle-surface .theme-toggle-opt.active {
+  background: #0284c7;
+  color: #ffffff;
+}
+
 .auth-orb {
   position: absolute;
   border-radius: 999px;

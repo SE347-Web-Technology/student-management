@@ -36,7 +36,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7f93c9;
+  color: var(--sidebar-muted, #7f93c9);
   user-select: none;
 }
 
@@ -58,7 +58,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #c7d2fe;
+  color: var(--sidebar-text, #c7d2fe);
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
@@ -85,7 +85,7 @@
   bottom: 10px;
   width: 3px;
   border-radius: 999px;
-  background: #60a5fa;
+  background: var(--sidebar-accent, #60a5fa);
 }
 
 .edu-sidebar.collapsed .edu-nav-item {
@@ -107,7 +107,7 @@
 }
 
 .edu-nav-item.active .edu-nav-icon-box {
-  background: #2563eb;
+  background: var(--sidebar-active-icon-bg, #2563eb);
   color: #ffffff;
 }
 

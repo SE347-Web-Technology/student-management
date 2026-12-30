@@ -6,6 +6,7 @@ import Header from "../components/Header/Header.jsx";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
 import Footer from "../components/Footer/Footer.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import SeasonalEffects from "./SeasonalEffects.jsx";
 import { authService } from "../services/authService.js";
 import "./layout.css";
 
@@ -21,6 +22,7 @@ export default function MainLayout() {
 
   return (
     <div className="main-layout">
+      <SeasonalEffects />
       <Header
         user={user}
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
