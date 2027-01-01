@@ -1,0 +1,227 @@
+/* [SV1] Hiệu ứng mùa lễ hội: Tuyết rơi (Đông), Hoa mai & Lồng đèn & Con Lân chạy (Tết) */
+.seasonal-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+}
+
+/* Hạt rơi (tuyết hoặc cánh hoa mai/đào) */
+.seasonal-particle {
+  position: absolute;
+  top: -10%;
+  left: var(--left, 50%);
+  font-size: var(--size, 16px);
+  opacity: var(--opacity, 0.75);
+  animation:
+    seasonalFall var(--duration, 10s) linear var(--delay, 0s) infinite,
+    seasonalSway var(--sway, 4s) ease-in-out var(--delay, 0s) infinite alternate;
+  user-select: none;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.12));
+}
+
+.seasonal-particle.snowflake {
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(186, 230, 253, 0.9);
+}
+
+@keyframes seasonalFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+  }
+  100% {
+    transform: translateY(112vh) rotate(360deg);
+  }
+}
+
+@keyframes seasonalSway {
+  0% {
+    margin-left: -18px;
+  }
+  100% {
+    margin-left: 18px;
+  }
+}
+
+/* Đèn lồng đỏ lắc lư nhẹ ở 2 góc trên (Theme Tết) */
+.tet-lantern {
+  position: fixed;
+  top: 62px;
+  z-index: 45;
+  pointer-events: none;
+  transform-origin: top center;
+  animation: lanternSwing 3.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 12px rgba(153, 27, 27, 0.3));
+}
+
+.tet-lantern-left {
+  left: 276px;
+}
+
+.tet-lantern-right {
+  right: 22px;
+  animation-delay: -1.4s;
+}
+
+@keyframes lanternSwing {
+  0% {
+    transform: rotate(-7deg);
+  }
+  100% {
+    transform: rotate(7deg);
+  }
+}
+
+/* Con Lân chạy qua chạy lại vui nhộn ở đáy màn hình (Theme Tết) */
+.tet-lion-parade {
+  position: fixed;
+  bottom: 10px;
+  left: 0;
+  z-index: 46;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  animation: paradeAcross 22s linear infinite;
+}
+
+.tet-lion-runner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.92), rgba(234, 88, 12, 0.92));
+  border: 1.5px solid #fde047;
+  box-shadow: 0 6px 18px rgba(153, 27, 27, 0.35);
+  color: #fef9c3;
+  font-size: 12px;
+  font-weight: 700;
+  animation: lionBounce 0.55s ease-in-out infinite alternate;
+}
+
+.tet-lion-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+@keyframes paradeAcross {
+  0% {
+    transform: translateX(-220px);
+  }
+  48% {
+    transform: translateX(calc(100vw + 40px));
+  }
+  49% {
+    transform: translateX(calc(100vw + 40px)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(-220px) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-220px) scaleX(1);
+  }
+}
+
+@keyframes lionBounce {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Xe tuần lộc / Người tuyết trượt nhẹ ở đáy màn hình (Theme Mùa Đông) */
+.winter-parade {
+  position: fixed;
+  bottom: 10px;
+  left: 0;
+  z-index: 46;
+  pointer-events: none;
+  animation: winterGlide 26s linear infinite;
+}
+
+.winter-sleigh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(12, 35, 64, 0.88), rgba(2, 132, 199, 0.88));
+  border: 1.5px solid #bae6fd;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 600;
+  animation: sleighFloat 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes winterGlide {
+  0% {
+    transform: translateX(-240px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 60px));
+  }
+}
+
+@keyframes sleighFloat {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Dây đèn băng lung linh mép trên (Theme Mùa Đông) */
+.winter-frost-bar {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 45;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #38bdf8 0px,
+    #38bdf8 18px,
+    #ffffff 18px,
+    #ffffff 36px,
+    #34d399 36px,
+    #34d399 54px,
+    #f87171 54px,
+    #f87171 72px
+  );
+  opacity: 0.55;
+  animation: frostShimmer 3s ease-in-out infinite alternate;
+}
+
+@keyframes frostShimmer {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0.75;
+  }
+}
+
+@media (max-width: 900px) {
+  .tet-lantern-left {
+    left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-particle,
+  .tet-lantern,
+  .tet-lion-parade,
+  .tet-lion-runner,
+  .winter-parade,
+  .winter-sleigh-pill {
+    animation: none !important;
+  }
+}
