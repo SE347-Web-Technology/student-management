@@ -247,7 +247,11 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? "Đang lưu…" : "Lưu bảng điểm"}
         </button>
-        {toast && <div role={toast.type === "danger" ? "alert" : "status"}><Toast {...toast} /></div>}
+        {toast && (
+          <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
+            <Toast {...toast} />
+          </div>
+        )}
       </div>
     </form>
   );

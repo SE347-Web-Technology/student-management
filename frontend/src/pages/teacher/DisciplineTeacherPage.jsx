@@ -168,7 +168,11 @@ function DisciplineForm({ user, student, unverified, saving, onStart, onFinish, 
 
   return (
     <>
-      {toast && <Toast {...toast} />}
+      {toast && (
+        <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
+          <Toast {...toast} />
+        </div>
+      )}
       {unverified && !toast && !saving && (
         <p role="status">Lần lưu trước chưa được xác minh. Hãy tải lại lịch sử để kiểm tra.</p>
       )}

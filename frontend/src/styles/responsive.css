@@ -84,8 +84,21 @@
   outline-offset: 2px;
 }
 
-.sv3-page [aria-invalid="true"] {
+/* Ưu tiên viền lỗi cả khi giao diện tối đặt màu viền theo loại ô nhập. */
+.sv3-page :is(input, select)[aria-invalid="true"],
+[data-theme="dark"] .sv3-page :is(input, select)[aria-invalid="true"] {
   border-color: var(--color-danger) !important;
+}
+
+/* Toast dùng nền sáng cố định, giới hạn màu chữ tương phản trong thông báo. */
+.sv3-feedback {
+  --color-success: #166534;
+  --color-danger: #991b1b;
+  margin-top: 12px;
+}
+
+[data-theme="dark"] .main-layout-workspace:has(.sv3-page) > footer {
+  background: var(--color-surface) !important;
 }
 
 .sv3-page .sv3-assignment > div,
@@ -160,6 +173,16 @@
 }
 
 @media (max-width: 900px) {
+  .main-layout:has(.sv3-page) .main-layout-sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .main-layout:has(.sv3-page) .main-layout-sidebar:not(.open) {
+    visibility: hidden;
+    transition: left 0.25s ease, visibility 0s 0.25s;
+  }
+
   /* Chừa chỗ cho tài khoản và hai nút trong header cố định của SV1. */
   .main-layout:has(.sv3-page) > header .mobile-menu-btn + div {
     display: none;
@@ -185,6 +208,10 @@
   .main-layout-content:has(.sv3-page) {
     padding-inline: 16px !important;
     overflow-wrap: anywhere;
+  }
+
+  .main-layout-workspace:has(.sv3-page) .main-layout-topbar {
+    padding-inline: 16px;
   }
 
   .sv3-page :is(input, select, button) {

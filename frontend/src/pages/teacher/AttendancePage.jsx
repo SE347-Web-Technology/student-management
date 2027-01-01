@@ -165,7 +165,11 @@ function AttendanceTable({ user, scope, assignment, result, query, setBusy }) {
   return (
     <>
       {rows.length > 0 && !needsVerification && <p role="status">{sessionLabel(savedRows, rows)}</p>}
-      {toast && <div role={toast.type === "danger" ? "alert" : "status"}><Toast {...toast} /></div>}
+      {toast && (
+        <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
+          <Toast {...toast} />
+        </div>
+      )}
       <DataTable data={rows.map((row) => ({ ...row, id: row.hocsinhId }))} emptyText="Lớp chưa có học sinh." columns={[
         { key: "hoTen", title: "Học sinh" },
         { key: "tenLop", title: "Lớp" },
