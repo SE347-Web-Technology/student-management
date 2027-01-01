@@ -34,7 +34,10 @@ function StudentGrades({ user }) {
   return (
     <>
       <div className="page-header">
-        <h1 className="page-title">Tra cứu kết quả học tập</h1>
+        <div>
+          <h1 className="page-title">Tra cứu kết quả học tập</h1>
+          <p className="page-subtitle">Xem điểm thành phần, điểm trung bình và xếp loại từng môn.</p>
+        </div>
         <SelectField label="Học kỳ" aria-label="Học kỳ" value={hocky}
           onChange={(event) => setHocky(Number(event.target.value))}
           options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />

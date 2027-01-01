@@ -25,15 +25,13 @@ function StudentAttendance({ user }) {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Lịch sử điểm danh chuyên cần (P03)</h1>
-          <p className="page-subtitle">Theo dõi tình trạng có mặt / vắng theo buổi học</p>
+          <h1 className="page-title">Lịch sử điểm danh</h1>
+          <p className="page-subtitle">Theo dõi số buổi có mặt và vắng theo học kỳ.</p>
         </div>
+        <SelectField label="Học kỳ" aria-label="Học kỳ" value={semester}
+          onChange={(event) => setSemester(Number(event.target.value))}
+          options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />
       </div>
-
-      <SelectField label="Học kỳ" aria-label="Học kỳ" value={semester}
-        onChange={(event) => setSemester(Number(event.target.value))}
-        options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />
-
       {result.status !== "ready" ? <ScopeStatus {...result} /> : <>
         {summary.status === "unknown-semester" && (
           <p role="status">{UNKNOWN_ATTENDANCE_TERM}. Đang hiển thị toàn bộ lịch sử của học sinh.</p>

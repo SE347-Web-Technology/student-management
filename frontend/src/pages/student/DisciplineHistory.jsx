@@ -25,5 +25,9 @@ const columns = [
 ];
 
 export default function DisciplineHistory({ items }) {
-  return <DataTable data={items} emptyText="Chưa có ghi nhận" columns={columns} />;
+  return (
+    <div className="sv3-history">
+      <DataTable data={items} emptyText="Chưa có ghi nhận" columns={columns} />
+    </div>
+  );
 }

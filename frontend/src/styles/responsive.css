@@ -32,15 +32,104 @@
   }
 }
 
-.sv3-grades-page .sv3-page > div > .page-title,
-.sv3-grades-page .sv3-grade-editor {
+/* Cùng nhịp bố cục với các trang quản lý SV1, chỉ áp dụng trong nội dung SV3. */
+.sv3-page {
+  overflow-wrap: anywhere;
+}
+
+.sv3-page .page-title {
+  color: var(--color-text);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.sv3-page .page-subtitle {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+.sv3-page .card {
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.sv3-page .card-title {
+  font-size: 1rem;
   margin-bottom: 16px;
 }
 
-.sv3-grades-page .sv3-grade-editor,
-.sv3-grades-page .sv3-grade-table {
-  border-radius: 14px;
-  padding: 20px 24px;
+.sv3-page .dashboard-page > :is(.grid-stats, .card),
+.sv3-page td .toolbar {
+  margin-bottom: 0;
+}
+
+.sv3-page .dashboard-hero-left,
+.sv3-page :is(input, select, .grid-2 > div) {
+  min-width: 0;
+}
+
+.sv3-page :is(input, select, button) {
+  font-family: inherit;
+}
+
+.sv3-page :is(input, select) {
+  max-width: 100%;
+  color: var(--color-text);
+  background: var(--color-input-bg) !important;
+}
+
+.sv3-page :is(input, select):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.sv3-page [aria-invalid="true"] {
+  border-color: var(--color-danger) !important;
+}
+
+.sv3-page .sv3-assignment > div,
+.sv3-page .page-header > div:has(select) {
+  margin-bottom: 0 !important;
+}
+
+.sv3-page .page-header select {
+  min-width: 150px;
+}
+
+.sv3-page th {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.sv3-page td {
+  font-size: 0.8125rem;
+}
+
+.sv3-page td a {
+  color: var(--color-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sv3-page td a:hover {
+  text-decoration: underline;
+}
+
+.sv3-page .btn {
+  padding: 10px 18px;
+  border-radius: 9px;
+}
+
+.sv3-page .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sv3-page p[role="status"] {
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
 
 .sv3-grade-note {
@@ -64,14 +153,6 @@
 }
 
 @media (min-width: 601px) {
-  .sv3-grades-page .page-title {
-    font-size: 1.5rem;
-  }
-
-  .sv3-grades-page th {
-    font-size: 0.75rem;
-  }
-
   .sv3-grades-page td:first-child {
     font-size: 0.8125rem;
     font-weight: 600;
@@ -114,6 +195,81 @@
     width: 100%;
   }
 
+  .sv3-page .card {
+    padding: 16px;
+  }
+
+  .sv3-page .dashboard-hero-actions a {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .sv3-page .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Xếp từng dòng theo chiều dọc, giữ tiêu đề cột cho trình đọc màn hình. */
+  .sv3-page :is(.sv3-assignments table, .sv3-history table, table:has(td select)),
+  .sv3-page :is(.sv3-assignments table, .sv3-history table, table:has(td select)) tbody {
+    display: block;
+  }
+
+  .sv3-page :is(.sv3-assignments table, .sv3-history table, table:has(td select)) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sv3-page :is(.sv3-assignments, .sv3-history) tbody tr,
+  .sv3-page tr:has(td select) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 12px;
+  }
+
+  .sv3-page :is(.sv3-assignments, .sv3-history) td,
+  .sv3-page tr:has(td select) td {
+    padding: 0 !important;
+  }
+
+  .sv3-assignments tbody tr td:last-child,
+  .sv3-history td:is(:nth-child(2), :nth-child(3), [colspan]) {
+    grid-column: 1 / -1;
+  }
+
+  .sv3-assignments tbody tr td:first-child {
+    font-weight: 700;
+  }
+
+  .sv3-page .sv3-assignments tbody tr {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .sv3-page .sv3-history tbody tr {
+    grid-template-columns: 1fr auto;
+  }
+
+  .sv3-history td:nth-child(4) {
+    grid-area: 1 / 2;
+    color: var(--color-text-muted);
+  }
+
+  .sv3-history td:nth-child(3) {
+    color: var(--color-text-muted);
+  }
+
+  .sv3-page td:has(select) {
+    grid-column: 1 / -1;
+  }
+
+  .sv3-page td select {
+    min-width: 0;
+  }
+
   .sv3-grades-page .sv3-grade-editor {
     padding: 0;
     border: 0;
@@ -129,6 +285,8 @@
   }
 
   .sv3-grade-cards .card {
+    padding: 15px;
+    border-radius: 14px;
     margin-bottom: 0;
   }
 

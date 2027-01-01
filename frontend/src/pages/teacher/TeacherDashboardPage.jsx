@@ -1,3 +1,4 @@
+import DashboardHero from "../student/DashboardHero.jsx";
 import { Link } from "react-router-dom";
 import { DataTable, StatCard } from "../../components/index.js";
 import { ScopedPage, ScopeStatus, useScopedResource } from "../student/ScopedPage.jsx";
@@ -17,27 +18,22 @@ function TeacherDashboard({ user }) {
   const years = [...new Set(assignments.map((row) => row.schoolYear?.tenNamhoc).filter(Boolean))];
   const semesters = [...new Set(assignments.map((row) => row.hocky))].sort();
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Trang chủ Giáo viên</h1>
-          <p className="page-subtitle">Xin chào {user.fullName}</p>
-        </div>
-        {!!assignments.length && (
-          <div className="toolbar">
-            <Link to={`/teacher/grades?phancongId=${assignments[0].id}`} className="btn btn-primary">Nhập điểm môn học</Link>
-            <Link to={`/teacher/attendance?phancongId=${assignments[0].id}`} className="btn btn-outline">Điểm danh buổi học</Link>
-          </div>
-        )}
-      </div>
-
+    <div className="dashboard-page">
+      <DashboardHero title="Trang chủ Giáo viên" name={user.fullName}
+        summary="Theo dõi phân công giảng dạy và chọn lớp để nhập điểm hoặc điểm danh.">
+        {!!assignments.length && <>
+          <Link to={`/teacher/grades?phancongId=${assignments[0].id}`} className="hero-btn-white">Nhập điểm môn học</Link>
+          <Link to={`/teacher/attendance?phancongId=${assignments[0].id}`} className="hero-btn-glass">Điểm danh buổi học</Link>
+        </>}
+      </DashboardHero>
       <div className="grid-stats">
         <StatCard title="Số lớp phân công" value={new Set(assignments.map((row) => row.lopId)).size} />
         <StatCard title="Năm học" value={years.join(", ") || "—"} />
         <StatCard title="Học kỳ được phân công" value={semesters.join(", ") || "—"} />
       </div>
 
-      <div className="card">
+      <div className="card sv3-assignments">
+        <h2 className="card-title">Phân công giảng dạy</h2>
         <DataTable
           data={assignments}
           emptyText="Bạn chưa được phân công lớp nào."

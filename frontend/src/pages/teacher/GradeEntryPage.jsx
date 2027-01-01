@@ -213,7 +213,7 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
     <form ref={editor} className="card sv3-grade-editor" onSubmit={(event) => { event.preventDefault(); handleSave(); }}
       style={{ "--sv3-keyboard-inset": `${keyboardInset}px` }}>
       <div className="sv3-grade-actions">
-        <button type="button" className="btn" disabled={saving}
+        <button type="button" className="btn btn-outline" disabled={saving}
           onClick={() => setExtraColumns((count) => count + 1)}>Thêm cột TX</button>
       </div>
       {showCards ? (

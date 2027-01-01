@@ -61,7 +61,12 @@ function DisciplineRoster({ user }) {
   );
   return (
     <div>
-      <h1 className="page-title">Kỷ luật – Khen thưởng</h1>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Kỷ luật – Khen thưởng</h1>
+          <p className="page-subtitle">Chọn học sinh để xem lịch sử hoặc thêm ghi nhận mới.</p>
+        </div>
+      </div>
       {scope.status !== "ready" ? <ScopeStatus {...scope} /> : !scope.students.length ? (
         <p role="status">{scope.classIds.length ? "Các lớp được phân công chưa có học sinh." : "Bạn chưa được phân công lớp nào."}</p>
       ) : canRecord(scope, student) ? (

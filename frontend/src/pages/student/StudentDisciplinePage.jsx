@@ -19,6 +19,7 @@ function StudentDiscipline({ user }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Kỷ luật – Khen thưởng cá nhân</h1>
+          <p className="page-subtitle">Xem nội dung, hình thức và ngày ghi nhận của từng quyết định.</p>
         </div>
       </div>
       <div className="card">

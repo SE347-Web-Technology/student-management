@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import DashboardHero from "./DashboardHero.jsx";
 import { useCallback, useState } from "react";
 import { SelectField, StatCard } from "../../components/index.js";
 import { formatAverage } from "./gradeSummary.js";
@@ -14,16 +16,15 @@ function StudentDashboard({ user }) {
   if (profile.status !== "ready") return <ScopeStatus {...profile} />;
   const { student, schoolYear } = profile;
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Trang chủ Học sinh / Phụ huynh</h1>
-          <p className="page-subtitle">Xin chào {student.hoTen} · {schoolYear?.tenNamhoc ?? student.tenNamhoc ?? "Chưa xác định năm học"}</p>
-        </div>
-      </div>
+    <div className="dashboard-page">
+      <DashboardHero title="Trang chủ Học sinh / Phụ huynh" name={student.hoTen}
+        summary={schoolYear?.tenNamhoc ?? student.tenNamhoc ?? "Chưa xác định năm học"}>
+        <Link to="/student/grades" className="hero-btn-white">Xem bảng điểm</Link>
+        <Link to="/student/attendance" className="hero-btn-glass">Lịch sử điểm danh</Link>
+      </DashboardHero>
       <StudentSummary user={user} student={student} />
       <div className="card">
-        <h3>Thông tin cá nhân</h3>
+        <h2 className="card-title">Thông tin cá nhân</h2>
         <div className="grid-2">
           <div><strong>Ngày sinh:</strong> {student.ngaySinh || "—"}</div>
           <div><strong>Email:</strong> {student.email || "—"}</div>
