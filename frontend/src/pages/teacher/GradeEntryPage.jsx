@@ -22,7 +22,7 @@ export default function GradeEntryPage() {
   );
 }
 
-async function readGrades({ lopId, monhocId, hocky }, students) {
+async function readGrades({ lopId, monhocId, hocky, phancongId }, students) {
   const grades = await gradeService.getGrades({ lopId, monhocId, hocky });
   if (!Array.isArray(grades)) throw new Error("Bảng điểm trả về không hợp lệ.");
   const byStudent = new Map();
@@ -31,6 +31,9 @@ async function readGrades({ lopId, monhocId, hocky }, students) {
     const id = positiveId(row?.hocsinhId);
     if (!roster.has(id) || Number(row.lopId) !== lopId
       || Number(row.monhocId) !== monhocId || Number(row.hocky) !== hocky) continue;
+    if (row.phancongId != null && positiveId(row.phancongId) !== phancongId) {
+      throw new Error("Bảng điểm không khớp với phân công đã chọn.");
+    }
     if (byStudent.has(id) || (row.thuongXuyen != null && !Array.isArray(row.thuongXuyen))) {
       throw new Error("Bảng điểm có dòng trùng hoặc điểm thường xuyên không hợp lệ.");
     }
@@ -105,11 +108,13 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
   const keyboardInset = useKeyboardInset(showCards);
   const initialTxCount = Math.max(2, ...result.rows.map((row) => row.thuongXuyen?.length ?? 0));
   const [toast, setToast] = useState(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const pending = useRef(false);
   const editor = useRef(null);
 
   const updateField = (hocsinhId, updater) => {
     setToast(null);
+    setNeedsVerification(false);
     setRows((previous) => previous.map((row) =>
       row.hocsinhId === hocsinhId ? updater(row) : row
     ));
@@ -134,25 +139,33 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
     try {
       await checkCurrentRoster(user, active, rows);
       if (!isCurrentSession(user)) return;
-      verifyWrite(await gradeService.saveBatch(payload));
+      // Khi lần ghi đã được xác nhận, chỉ thử đọc lại cho đến khi bản nháp thay đổi.
+      if (!needsVerification) {
+        verifyWrite(await gradeService.saveBatch(payload));
+      }
       if (!resolveAssignment(scope, assignment)) return;
       let saved;
       try {
         saved = await readGrades(active, students);
-        const matches = saved.every((row, index) => {
-          const expected = payload[index];
-          return row.hasGrade
-            && Array.isArray(row.thuongXuyen)
-            && row.thuongXuyen.length === expected.thuongXuyen.length
-            && row.thuongXuyen.every((score, i) => score === expected.thuongXuyen[i])
-            && (row.giuaKy ?? null) === expected.giuaKy && (row.cuoiKy ?? null) === expected.cuoiKy
-            && row.diemTrungBinh === calcSubjectAverage(expected.thuongXuyen, expected.giuaKy, expected.cuoiKy);
-        });
-        if (!matches) throw new Error("Dữ liệu đọc lại không khớp.");
       } catch (error) {
+        if (!isCurrentSession(user)) return;
+        setNeedsVerification(true);
         throw new Error(`Chưa xác minh được lần lưu bảng điểm. ${error.message}`);
       }
       if (!isCurrentSession(user)) return;
+      setNeedsVerification(false);
+      const matches = saved.every((row, index) => {
+        const expected = payload[index];
+        return row.hasGrade
+          && Array.isArray(row.thuongXuyen)
+          && row.thuongXuyen.length === expected.thuongXuyen.length
+          && row.thuongXuyen.every((score, i) => score === expected.thuongXuyen[i])
+          && (row.giuaKy ?? null) === expected.giuaKy && (row.cuoiKy ?? null) === expected.cuoiKy
+          && row.diemTrungBinh === calcSubjectAverage(expected.thuongXuyen, expected.giuaKy, expected.cuoiKy);
+      });
+      if (!matches) {
+        throw new Error("Chưa xác minh được lần lưu bảng điểm. Dữ liệu đọc lại không khớp. Kiểm tra bản nháp trước khi lưu lại.");
+      }
       setRows(saved);
       setToast({ message: "Đã lưu bảng điểm.", type: "success" });
     } catch (error) {
@@ -245,7 +258,9 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
       )}
       <div className="sv3-grade-actions">
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? "Đang lưu…" : "Lưu bảng điểm"}
+          {needsVerification
+            ? (saving ? "Đang kiểm tra…" : "Kiểm tra lại bảng điểm")
+            : (saving ? "Đang lưu…" : "Lưu bảng điểm")}
         </button>
         {toast && (
           <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
