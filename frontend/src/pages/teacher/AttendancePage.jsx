@@ -37,10 +37,18 @@ async function readSessionRows(query, students, assignment) {
   const records = await attendanceService.getSession(query);
   if (!Array.isArray(records)) throw new Error("Dữ liệu điểm danh không hợp lệ.");
   const saved = new Map();
+  const recordIds = new Set();
   for (const row of records) {
-    const studentId = positiveId(row.hocsinhId);
+    const studentId = positiveId(row?.hocsinhId);
+    // Mock tạo ID mới bằng Date.now() + Math.random(), có thể có phần thập phân.
+    const recordId = USE_MOCK && Number.isFinite(row?.id) ? row.id : positiveId(row?.id);
+    if (!studentId || !recordId || recordId < 0 || recordIds.has(recordId)) {
+      throw new Error("Buổi điểm danh có mã bản ghi không hợp lệ hoặc bị trùng.");
+    }
+    if (!statusLabel(row)) throw new Error("Trạng thái điểm danh không hợp lệ.");
+    recordIds.add(recordId);
     if (positiveId(row.phancongId) !== query.phancongId || row.ngay !== query.ngay
-      || row.buoiHoc !== query.buoiHoc || !studentId || row.id == null || saved.has(studentId)) {
+      || row.buoiHoc !== query.buoiHoc || saved.has(studentId)) {
       throw new Error("Dữ liệu buổi điểm danh thiếu thông tin hoặc trùng học sinh.");
     }
     saved.set(studentId, row);
