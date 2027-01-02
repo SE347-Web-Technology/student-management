@@ -250,7 +250,7 @@
 .ui-footer {
   padding: 14px 32px;
   border-top: 1px solid var(--color-border);
-  background: #ffffff;
+  background: var(--color-surface);
   font-size: 0.75rem;
   color: var(--color-text-muted);
 }
@@ -278,14 +278,14 @@
   padding: 10px 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
-  background: var(--color-bg);
+  background: var(--color-input-bg);
   color: var(--color-text);
   font-size: 0.8125rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 select.ui-input {
-  background: #ffffff;
+  background: var(--color-surface);
   cursor: pointer;
   appearance: none;
   padding-right: 32px;
@@ -301,7 +301,7 @@ select.ui-input {
 .ui-input:focus {
   outline: none;
   border-color: var(--color-primary);
-  background-color: #ffffff;
+  background-color: var(--color-surface);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
@@ -318,6 +318,29 @@ select.ui-input {
 
 .ui-input.invalid:focus {
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+
+/* Dark mode: global.css đặt !important cho input/select nên cần khôi phục mũi tên, viền focus và viền lỗi */
+[data-theme="dark"] select.ui-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+}
+
+[data-theme="dark"] .ui-field .ui-input:focus {
+  border-color: var(--color-primary) !important;
+}
+
+[data-theme="dark"] .ui-field .ui-input.invalid {
+  border-color: var(--color-danger) !important;
+}
+
+[data-theme="dark"] .ui-field .ui-input:disabled {
+  opacity: 0.6;
+}
+
+[data-theme="dark"] label.ui-search input[type="search"] {
+  background: transparent !important;
 }
 
 .ui-field-error {
@@ -339,14 +362,14 @@ select.ui-input {
   height: 40px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
-  background: var(--color-bg);
+  background: var(--color-input-bg);
   color: var(--color-text-muted);
   min-width: 220px;
 }
 
 .ui-search:focus-within {
   border-color: var(--color-primary);
-  background: #ffffff;
+  background: var(--color-surface);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
@@ -387,7 +410,7 @@ select.ui-input {
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--color-primary-light);
-  color: #1d4ed8;
+  color: var(--color-info-text);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.45;
@@ -622,10 +645,14 @@ select.ui-input {
 }
 
 .ui-tab.active {
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--color-primary);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .ui-tabs {
+  background: var(--color-surface-subtle);
 }
 
 .ui-modal-overlay {
@@ -644,7 +671,7 @@ select.ui-input {
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
   box-shadow: var(--shadow-pop);
@@ -687,7 +714,7 @@ select.ui-input {
 }
 
 .ui-icon-btn:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-subtle);
   color: var(--color-text);
 }
 
@@ -725,7 +752,7 @@ select.ui-input {
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px 14px 14px;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-left-width: 4px;
   border-radius: 12px;
