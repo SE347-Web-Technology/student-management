@@ -36,7 +36,7 @@ async function check(page) {
     const menu = button("Mở menu điều hướng");
     if (await menu.isVisible()) await menu.click();
     await page.locator(`aside a[href="/teacher/${path}"]`).click();
-    await page.locator('main select[aria-label="Phân công"]').selectOption("1");
+    assert.equal(await page.getByLabel("Lớp", { exact: true }).inputValue(), "1");
   };
   const assertBlocked = async (message) => {
     await page.locator('main [role="alert"]').filter({ hasText: message }).waitFor();
@@ -46,8 +46,10 @@ async function check(page) {
   await page.getByRole("link", { name: "Nhập điểm môn học", exact: true }).click();
   const firstScore = page.locator("main form input").first();
   await firstScore.waitFor();
-  const assignment = page.getByRole("combobox", { name: "Phân công", exact: true });
-  assert.notEqual(await assignment.evaluate((el) => getComputedStyle(el).backgroundImage), "none");
+  for (const name of ["Năm học", "Học kỳ", "Lớp", "Môn học"]) {
+    const select = page.getByRole("combobox", { name, exact: true });
+    assert.notEqual(await select.evaluate((el) => getComputedStyle(el).backgroundImage), "none");
+  }
   if (page.viewportSize().width > 600) {
     const classCell = page.locator("main tbody tr").first().locator("td").nth(1);
     assert.equal(await classCell.evaluate((cell) => {
@@ -82,6 +84,7 @@ async function check(page) {
 
   await navigate("attendance");
   const date = page.locator('main input[type="date"]');
+  await date.fill("");
   await page.evaluate(() => {
     const rows = fixture.mockStore.attendance;
     fixture.original = structuredClone(rows);

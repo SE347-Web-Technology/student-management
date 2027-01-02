@@ -70,9 +70,10 @@ async function check(page, width, height) {
     assert.equal(await main.locator("select").count(), await field("Học kỳ").count());
   }
   const stats = main.locator(".ui-stat-value");
+  const year = field("Năm học");
   const term = field("Học kỳ");
   const select = (name, value) => field(name).selectOption(value);
-  const assignment = (value) => select("Phân công", value);
+  const chooseClass = (value) => select("Lớp", value);
   const date = (day) => field("Ngày học").fill(`2026-11-${day}`);
   const status = main.locator("td select");
   const states = () => status.evaluateAll((list) => list.map((el) => el.value));
@@ -158,20 +159,75 @@ async function check(page, width, height) {
   await login("gv02");
   assert.equal(await stats.first().innerText(), "1");
   assert.equal(await main.locator("tbody tr").count(), 2);
+  // Hai môn cùng lớp và hai kỳ của cùng môn, chỉ trong tab kiểm thử.
+  await page.evaluate(() => {
+    const source = db.assignments.find((row) => row.id === 2);
+    db.years.push({ id: 80, tenNamhoc: "2024-2025", ngayBatdau: "2024-09-05", ngayKetthuc: "2025-05-25" });
+    db.classes.push({ ...db.classes[0], id: 81, namhocId: 80 });
+    db.students.push({ id: 82, hoTen: "Học sinh năm trước", lopId: 81 });
+    db.assignments.push({ ...source, id: 92, hocky: 2 }, { ...source, id: 93, lopId: 81 });
+    db.grades.push({ hocsinhId: 82, lopId: 81, monhocId: 2, phancongId: 93, hocky: 1,
+      thuongXuyen: [6], giuaKy: 6, cuoiKy: 6 });
+  });
+  for (const path of ["grades", "attendance"]) {
+    await open(path);
+    assert.equal(await year.inputValue(), "1");
+    assert.equal(await year.locator("option").count(), 2);
+    assert.equal(await field("Lớp").inputValue(), "1");
+    assert.equal(await field("Môn học").inputValue(), "2");
+    assert.equal(await term.inputValue(), "1");
+    assert.equal(await field("Lớp").locator("option").count(), 1);
+    assert.equal(await field("Môn học").locator("option").count(), 2);
+    assert.equal(await term.locator("option").count(), 2);
+    if (path === "attendance") {
+      const today = await page.evaluate(() => new Date().toLocaleDateString("sv-SE"));
+      assert.equal(await field("Ngày học").inputValue(), today);
+      assert.equal(await field("Buổi học").inputValue(), "SANG");
+      await date(24);
+      await select("Buổi học", "CHIEU");
+    }
+    await term.selectOption("2");
+    await page.waitForURL("**/teacher/" + path + "?phancongId=92");
+    assert.equal(await field("Môn học").locator("option").count(), 1);
+    await year.selectOption("80");
+    await page.waitForURL("**/teacher/" + path + "?phancongId=93");
+    assert.equal(await term.inputValue(), "1");
+    assert.equal(await term.locator("option").count(), 1);
+    assert.equal(await field("Lớp").inputValue(), "81");
+    assert.equal(await field("Lớp").locator("option:checked").innerText(), "10A1");
+    await text("Học sinh năm trước");
+    if (path === "grades") assert.equal(await field("TX 1 · Học sinh năm trước").inputValue(), "6");
+    await year.selectOption("1");
+    await select("Môn học", "3");
+    await page.waitForURL("**/teacher/" + path + "?phancongId=3");
+    assert.equal(await field("Lớp").inputValue(), "1");
+    assert.equal(await main.getByText("Học sinh năm trước").count(), 0);
+    if (path === "attendance") {
+      assert.equal(await field("Ngày học").inputValue(), "2026-11-24");
+      assert.equal(await field("Buổi học").inputValue(), "CHIEU");
+    }
+  }
+  await page.evaluate(() => {
+    db.assignments = db.assignments.filter((row) => ![92, 93].includes(row.id));
+    db.students = db.students.filter((row) => row.id !== 82);
+    db.classes = db.classes.filter((row) => row.id !== 81);
+    db.years = db.years.filter((row) => row.id !== 80);
+    db.grades = db.grades.filter((row) => row.phancongId !== 93);
+  });
   await login("gv01");
   assert.equal(await stats.first().innerText(), "2");
   await layout();
   await main.getByRole("link", { name: "Nhập điểm môn học" }).click();
   await score("TX 1").waitFor();
-  assert.equal(await field("Phân công").inputValue(), "1");
+  assert.equal(await field("Lớp").inputValue(), "1");
   assert.deepEqual(await main.locator('input[aria-label^="TX 1 ·"]').evaluateAll((list) =>
     list.map((el) => el.getAttribute("aria-label").split(" · ")[1])), roster);
   await configure("grades", { failRead: true });
-  await assignment("4");
+  await chooseClass("2");
   await text("T037 lỗi đọc");
-  await late("grades", () => assignment("1"), () => assignment("4"),
+  await late("grades", () => chooseClass("1"), () => chooseClass("2"),
     () => field("TX 1 · Lê Ngọc Hân").waitFor());
-  await assignment("1");
+  await chooseClass("1");
   await score("TX 1").fill("7");
   await layout();
   assert.equal(await score("TX 1").inputValue(), "7");
@@ -203,8 +259,8 @@ async function check(page, width, height) {
   await recover("grades", "Lưu bảng điểm", "Kiểm tra lại bảng điểm", async () => {
     assert.equal(await score("TX 3").inputValue(), "7,5");
   });
-  await assignment("4");
-  await assignment("1");
+  await chooseClass("2");
+  await chooseClass("1");
   await text("Chưa đủ điểm");
   assert.deepEqual(await Promise.all(["TX 1", "TX 2", "TX 3", "Giữa kỳ", "Cuối kỳ"].map(
     (label) => score(label).inputValue()
@@ -215,8 +271,8 @@ async function check(page, width, height) {
   }
   await button("Lưu bảng điểm").click();
   await success();
-  await assignment("4");
-  await assignment("1");
+  await chooseClass("2");
+  await chooseClass("1");
   await main.getByText(/8,6/).first().waitFor();
   await text("Giỏi");
   assert.equal(await score("TX 1").inputValue(), "8");
@@ -225,7 +281,9 @@ async function check(page, width, height) {
 
   await open("dashboard");
   await main.getByRole("link", { name: "Điểm danh buổi học" }).click();
-  assert.equal(await field("Phân công").inputValue(), "1");
+  assert.equal(await field("Lớp").inputValue(), "1");
+  await field("Ngày học").fill("");
+  await text("Chọn ngày học để xem danh sách điểm danh.");
   await configure("attendance", { failRead: true });
   await date(23);
   await text("T037 lỗi đọc");
@@ -407,7 +465,7 @@ async function check(page, width, height) {
     await text("Phân công đã chọn không hợp lệ.");
     assert.equal(await main.locator("input, button, td select").count(), 0);
   }
-  await assignment("1");
+  await year.selectOption("1");
   await date(30);
   await text("Buổi chưa lưu");
   for (const el of await status.all()) await el.selectOption("CO_MAT");
@@ -417,27 +475,27 @@ async function check(page, width, height) {
   await text("Phân công đã thay đổi. Vui lòng tải lại trang.");
   assert.equal(await writes("attendance"), count);
   await open("grades");
-  await assignment("4");
+  assert.equal(await field("Lớp").inputValue(), "2");
   await field("TX 1 · Lê Ngọc Hân").fill("8");
   await button("Lưu bảng điểm").click();
   await main.getByText(/Chưa xác minh được lần lưu bảng điểm/).waitFor();
   assert.equal(await main.locator(".ui-toast.success").count(), 0);
   const longStudent = "Lê Ngọc Hân Nguyễn Hoàng Minh Anh Trần Phạm Bảo Châu";
   await page.evaluate((name) => { db.students.find((r) => r.lopId === 2).hoTen = name; }, longStudent);
-  await assignment("");
-  await assignment("4");
+  await open("dashboard");
+  await open("grades");
   const nameCell = main.getByText(longStudent, { exact: false }).first();
   await nameCell.waitFor();
   assert.ok(await nameCell.evaluate((el) => el.scrollWidth <= el.clientWidth));
   if (width === 390) assert.ok(await nameCell.evaluate((el) => el.offsetHeight > 30));
   await page.evaluate(() => { db.students = db.students.filter((r) => r.lopId !== 2); });
   await open("attendance");
-  await assignment("4");
+  await chooseClass("2");
   await date(26);
   await text("Lớp chưa có học sinh.");
   assert.equal(await button("Lưu điểm danh").isDisabled(), true);
   await open("grades");
-  await assignment("4");
+  await chooseClass("2");
   await text("Lớp chưa có học sinh.");
   assert.equal(await main.locator("form").count(), 0);
   await page.evaluate(() => { db.assignments = []; });

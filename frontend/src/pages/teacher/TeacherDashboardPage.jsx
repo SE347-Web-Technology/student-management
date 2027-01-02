@@ -2,16 +2,14 @@ import DashboardHero from "../student/DashboardHero.jsx";
 import { Link } from "react-router-dom";
 import { DataTable, StatCard } from "../../components/index.js";
 import { ScopedPage, ScopeStatus, useScopedResource } from "../student/ScopedPage.jsx";
-import { assignmentLabel, loadTeacherScope } from "./teacherScope.js";
-
-const loadDashboard = () => loadTeacherScope({ includeYears: true });
+import { assignmentLabel, loadTeachingAssignments } from "./teacherScope.js";
 
 export default function TeacherDashboardPage() {
   return <ScopedPage role="GIAO_VIEN">{(user) => <TeacherDashboard user={user} />}</ScopedPage>;
 }
 
 function TeacherDashboard({ user }) {
-  const scope = useScopedResource(user, loadDashboard);
+  const scope = useScopedResource(user, loadTeachingAssignments);
   if (scope.status !== "ready") return <ScopeStatus {...scope} />;
 
   const { assignments } = scope;

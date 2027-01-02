@@ -27,7 +27,17 @@ function teacherAssignments(rows, giaovienId) {
     });
 }
 
-// T01 cần năm theo từng lớp. Các trang nhập liệu chỉ cần khóa phân công.
+export function localToday() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// Dùng cùng thứ tự cho lối tắt trang chủ và bộ lọc của giáo viên.
+export function loadTeachingAssignments() {
+  return loadTeacherScope({ includeYears: true });
+}
+
 export async function loadTeacherScope({ includeYears = false } = {}) {
   const session = readSession("GIAO_VIEN");
   const result = await loadForSession(session, (giaovienId) =>
@@ -47,7 +57,11 @@ export async function loadTeacherScope({ includeYears = false } = {}) {
     }
     for (const row of assignments) {
       row.schoolYear = schoolYearForClass(row.lopId, classes, years);
+      row.namhocId = positiveId(row.schoolYear?.id);
     }
+    const today = localToday();
+    const current = (row) => row.schoolYear?.ngayBatdau <= today && today <= row.schoolYear?.ngayKetthuc;
+    assignments.sort((a, b) => Number(current(b)) - Number(current(a)));
   }
   return { status: "ready", user, assignments };
 }
@@ -88,8 +102,9 @@ export async function loadClassStudents(lopId) {
 
 // Quyền và sĩ số có thể thay đổi sau khi mở trang.
 export async function checkCurrentRoster(user, assignment, rows) {
-  const scope = await loadTeacherScope();
-  if (!isCurrentSession(user) || !resolveAssignment(scope, assignment)) {
+  const scope = await loadTeachingAssignments();
+  const active = resolveAssignment(scope, assignment);
+  if (!isCurrentSession(user) || !active || active.namhocId !== assignment.namhocId) {
     throw new Error("Phân công đã thay đổi. Vui lòng tải lại trang.");
   }
   const roster = await loadClassStudents(assignment.lopId);

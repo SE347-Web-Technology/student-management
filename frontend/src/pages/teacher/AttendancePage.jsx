@@ -5,7 +5,7 @@ import { attendanceService } from "../../services/attendanceService.js";
 import { isCurrentSession, positiveId } from "../student/academicScope.js";
 import { ScopeStatus, useScopedResource } from "../student/ScopedPage.jsx";
 import TeacherAssignmentPage from "./TeacherAssignmentPage.jsx";
-import { checkCurrentRoster, loadClassStudents, resolveAssignment, verifyWrite } from "./teacherScope.js";
+import { checkCurrentRoster, loadClassStudents, localToday, resolveAssignment, verifyWrite } from "./teacherScope.js";
 
 const statuses = [
   { value: "CO_MAT", label: "Có mặt" },
@@ -26,9 +26,26 @@ function sessionLabel(saved, draft) {
 
 export default function AttendancePage() {
   const [busy, setBusy] = useState(false);
+  const [ngay, setNgay] = useState(localToday);
+  const [buoiHoc, setBuoiHoc] = useState("SANG");
+  const sessionFields = (
+    <>
+      <InputField compact label="Ngày học" type="date" value={ngay} disabled={busy}
+        onChange={(event) => setNgay(event.target.value)} />
+      <SelectField compact label="Buổi học" value={buoiHoc} disabled={busy}
+        options={[{ value: "SANG", label: "Sáng" }, { value: "CHIEU", label: "Chiều" }]}
+        onChange={(event) => setBuoiHoc(event.target.value)} />
+    </>
+  );
+
   return (
-    <TeacherAssignmentPage title="Điểm danh học sinh theo buổi" disabled={busy}>
-      {(user, scope, assignment) => <AssignedAttendance {...{ user, scope, assignment, busy, setBusy }} />}
+    <TeacherAssignmentPage title="Điểm danh học sinh theo buổi" disabled={busy} sessionFields={sessionFields}>
+      {(user, scope, assignment) => (
+        <div className="card">
+          {ngay ? <AttendanceSession key={`${ngay}:${buoiHoc}`} {...{ user, scope, assignment, ngay, buoiHoc, setBusy }} />
+            : <p role="status">Chọn ngày học để xem danh sách điểm danh.</p>}
+        </div>
+      )}
     </TeacherAssignmentPage>
   );
 }
@@ -65,24 +82,6 @@ async function readSessionRows(query, students, assignment) {
       trangThai: record?.trangThai ?? "",
     };
   });
-}
-
-function AssignedAttendance({ user, scope, assignment, busy, setBusy }) {
-  const [ngay, setNgay] = useState("");
-  const [buoiHoc, setBuoiHoc] = useState("SANG");
-  return (
-    <div className="card">
-      <div className="toolbar">
-        <InputField label="Ngày học" aria-label="Ngày học" type="date" value={ngay} disabled={busy}
-          onChange={(event) => setNgay(event.target.value)} />
-        <SelectField label="Buổi học" aria-label="Buổi học" value={buoiHoc} disabled={busy}
-          options={[{ value: "SANG", label: "Sáng" }, { value: "CHIEU", label: "Chiều" }]}
-          onChange={(event) => setBuoiHoc(event.target.value)} />
-      </div>
-      {ngay ? <AttendanceSession key={`${ngay}:${buoiHoc}`} {...{ user, scope, assignment, ngay, buoiHoc, setBusy }} />
-        : <p role="status">Chọn ngày học để xem danh sách điểm danh.</p>}
-    </div>
-  );
 }
 
 function AttendanceSession({ user, scope, assignment, ngay, buoiHoc, setBusy }) {
