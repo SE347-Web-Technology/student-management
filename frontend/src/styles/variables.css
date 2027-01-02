@@ -43,6 +43,19 @@
   --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
   --shadow-card: 0 20px 40px -8px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* [SV2] Biến dùng trong components/ui.css & trang A10–A16, bám theo biến theme của SV1 */
+  --color-border-strong: var(--color-input-border);
+  --color-success-light: var(--color-success-bg);
+  --color-success-text: #047857;
+  --color-warning-light: var(--color-warning-bg);
+  --color-warning-text: #b45309;
+  --color-danger-light: var(--color-danger-bg);
+  --color-danger-text: #dc2626;
+  --color-info: #2563eb;
+  --color-info-light: #eff6ff;
+  --color-info-text: #1d4ed8;
+  --shadow-pop: 0 16px 40px rgba(15, 23, 42, 0.16);
 }
 
 [data-theme="dark"] {
@@ -83,6 +96,15 @@
 
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-card: 0 20px 44px -6px rgba(0, 0, 0, 0.5);
+
+  /* [SV2] */
+  --color-success-text: var(--color-success);
+  --color-warning-text: var(--color-warning);
+  --color-danger-text: var(--color-danger);
+  --color-info: #3b82f6;
+  --color-info-light: rgba(59, 130, 246, 0.16);
+  --color-info-text: #60a5fa;
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* 🧧 Theme Tết Nguyên Đán (Đỏ son - Vàng mai - Kem ấm) */
