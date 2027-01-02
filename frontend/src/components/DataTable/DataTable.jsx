@@ -1,43 +1,95 @@
-// [SV2] Bảng dữ liệu dùng chung (SV2 có thể nâng cấp thêm phân trang/sort)
-export default function DataTable({ columns = [], data = [], emptyText = "Chưa có dữ liệu." }) {
+import { useEffect, useState } from "react";
+import Pagination from "./Pagination.jsx";
+import "../ui.css";
+
+export default function DataTable({
+  columns = [],
+  data = [],
+  emptyText = "Chưa có dữ liệu.",
+  pageSize,
+  unit = "bản ghi",
+  rowKey,
+  footerRow,
+}) {
+  const [page, setPage] = useState(1);
+  const paged = Boolean(pageSize);
+  const totalPages = paged ? Math.max(1, Math.ceil(data.length / pageSize)) : 1;
+
+  useEffect(() => {
+    if (page > totalPages) setPage(1);
+  }, [page, totalPages]);
+
+  const start = paged ? (Math.min(page, totalPages) - 1) * pageSize : 0;
+  const rows = paged ? data.slice(start, start + pageSize) : data;
+
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
-        <thead>
-          <tr style={{ background: "#f8fafc", borderBottom: "2px solid var(--color-border)" }}>
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                style={{ textAlign: "left", padding: "10px 12px", fontWeight: 700, whiteSpace: "nowrap" }}
-              >
-                {col.title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.length === 0 ? (
+    <div>
+      <div className="ui-table-wrap">
+        <table className="ui-table">
+          <thead>
             <tr>
-              <td
-                colSpan={columns.length || 1}
-                style={{ textAlign: "center", padding: "20px", color: "var(--color-text-muted)" }}
-              >
-                {emptyText}
-              </td>
+              {columns.map((col) => (
+                <th key={col.key} style={{ width: col.width, textAlign: col.align }}>
+                  {col.title}
+                </th>
+              ))}
             </tr>
-          ) : (
-            data.map((row, idx) => (
-              <tr key={row.id ?? `${idx}`} style={{ borderBottom: "1px solid var(--color-border)" }}>
-                {columns.map((col) => (
-                  <td key={col.key} style={{ padding: "10px 12px" }}>
-                    {col.render ? col.render(row, idx) : row[col.key]}
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length || 1} className="ui-table-empty">
+                  {emptyText}
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, i) => {
+                const idx = start + i;
+                const key = rowKey ? rowKey(row, idx) : row.id ?? `${idx}`;
+                return (
+                  <tr key={key}>
+                    {columns.map((col) => (
+                      <td key={col.key} style={{ textAlign: col.align }}>
+                        {col.render ? col.render(row, idx) : row[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
+            )}
+            {footerRow && rows.length > 0 && (
+              <tr className="is-total">
+                {columns.map((col, i) => (
+                  <td key={col.key} style={{ textAlign: col.align }}>
+                    {footerRow[i]}
                   </td>
                 ))}
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {paged && (
+        <Pagination
+          page={Math.min(page, totalPages)}
+          pageSize={pageSize}
+          total={data.length}
+          onChange={setPage}
+          unit={unit}
+        />
+      )}
     </div>
+  );
+}
+
+export function ProgressCell({ percent, color = "var(--color-primary)", label }) {
+  const p = Math.max(0, Math.min(100, Number(percent) || 0));
+  return (
+    <span className="ui-progress">
+      <span className="ui-progress-track">
+        <span className="ui-progress-fill" style={{ width: `${p}%`, background: color, display: "block" }} />
+      </span>
+      {label ?? `${p.toFixed(1)}%`}
+    </span>
   );
 }

@@ -1,18 +1,26 @@
-// [SV2] Thẻ thống kê Dashboard Card dùng chung
-export default function StatCard({ title, value, subtitle }) {
+import Icon from "../Icon/Icon.jsx";
+import "../ui.css";
+
+export default function StatCard({ title, value, subtitle, icon, tone = "blue", badge }) {
   return (
-    <div className="card" style={{ marginBottom: 0 }}>
-      <div style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "6px" }}>
-        {title}
-      </div>
-      <div style={{ fontSize: "1.65rem", fontWeight: 700, color: "var(--color-primary)" }}>
-        {value}
-      </div>
-      {subtitle && (
-        <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginTop: "4px" }}>
-          {subtitle}
+    <div className="ui-stat">
+      {(icon || badge) && (
+        <div className="ui-stat-top">
+          {icon ? (
+            <span className={`ui-stat-icon tone-${tone}`}>
+              <Icon name={icon} size={20} />
+            </span>
+          ) : (
+            <span />
+          )}
+          {badge && <span className={`badge badge-${tone}`}>{badge}</span>}
         </div>
       )}
+      <div className="ui-stat-value">{value}</div>
+      <div>
+        <div className="ui-stat-title">{title}</div>
+        {subtitle && <div className="ui-stat-subtitle">{subtitle}</div>}
+      </div>
     </div>
   );
 }

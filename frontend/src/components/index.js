@@ -1,8 +1,14 @@
 export { default as Header } from "./Header/Header.jsx";
 export { default as Sidebar } from "./Sidebar/Sidebar.jsx";
 export { default as Footer } from "./Footer/Footer.jsx";
-export { default as DataTable } from "./DataTable/DataTable.jsx";
+export { default as DataTable, ProgressCell } from "./DataTable/DataTable.jsx";
+export { default as Pagination } from "./DataTable/Pagination.jsx";
 export { default as StatCard } from "./StatCard/StatCard.jsx";
-export { default as Modal } from "./Modal/Modal.jsx";
+export { default as Modal, ConfirmDialog } from "./Modal/Modal.jsx";
 export { default as Toast } from "./Toast/Toast.jsx";
-export { InputField, SelectField } from "./FormControls/FormControls.jsx";
+export { InputField, SelectField, SearchInput } from "./FormControls/FormControls.jsx";
+export { default as Button } from "./Button/Button.jsx";
+export { default as Badge, GRADE_TONE } from "./Badge/Badge.jsx";
+export { default as Tabs } from "./Tabs/Tabs.jsx";
+export { default as Icon } from "./Icon/Icon.jsx";
+export { BarChart, DonutChart, Legend } from "./Charts/Charts.jsx";
