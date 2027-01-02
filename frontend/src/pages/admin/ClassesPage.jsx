@@ -1,13 +1,11 @@
 // [SV1] Quản lý lớp học theo khối 10, 11, 12 và xếp học sinh vào lớp (A06 - A08)
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, DataTable, InputField, Modal, SelectField, Toast } from "../../components/index.js";
+import { useEffect, useMemo, useState } from "react";
+import { DataTable, InputField, Modal, SelectField, Toast } from "../../components/index.js";
 import { catalogService } from "../../services/catalogService.js";
 import { studentService } from "../../services/studentService.js";
-import { classData } from "./classData.js";
-import ClassDetails from "./ClassDetails.jsx";
 import "./ClassesPage.css";
 
-const DEFAULT_CLASS_SIZE = 40;
+const MAX_CLASS_SIZE = 40;
 
 export default function ClassesPage() {
   const [allClasses, setAllClasses] = useState([]);
@@ -15,64 +13,26 @@ export default function ClassesPage() {
   const [students, setStudents] = useState([]);
   const [khoiFilter, setKhoiFilter] = useState("");
 
-  const [detailId, setDetailId] = useState(null);
-  const [capacity, setCapacity] = useState(DEFAULT_CLASS_SIZE);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [startEnrollment, setStartEnrollment] = useState(false);
-  const detail = allClasses.find((item) => item.id === detailId);
-
-  const creating = useRef(false);
   const [openCreate, setOpenCreate] = useState(false);
   const [classForm, setClassForm] = useState({ tenLop: "", khoi: 10, gvcnId: "" });
 
+  const [assignClass, setAssignClass] = useState(null);
+  const [selectedStudentId, setSelectedStudentId] = useState("");
   const [toast, setToast] = useState({ message: "", type: "success" });
 
-  function openDetail(item, enroll = false) {
-    setStartEnrollment(enroll);
-    setDetailId(item.id);
-  }
-
-  async function refreshClasses() {
-    const [classes, staff, roster, rules] = await Promise.all([
+  const loadData = async () => {
+    const [clss, tchs, stus] = await Promise.all([
       catalogService.getClasses(),
       catalogService.getTeachers(),
       studentService.getAll(),
-      catalogService.getRules(),
-    ]).then((values) => values.map(classData));
-    if (![classes, staff, roster].every(Array.isArray)) throw new Error("Dữ liệu lớp học không hợp lệ.");
-    const counts = new Map();
-    for (const student of roster) {
-      const id = Number(student.lopId);
-      counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-    setAllClasses(classes.map((item) => ({
-      ...item,
-      siSo: Math.max(Number(item.siSo) || 0, counts.get(Number(item.id)) ?? 0),
-      tenGvcn: item.tenGvcn || staff.find((t) => Number(t.id) === Number(item.gvcnId))?.hoTen,
-    })));
-    setTeachers(staff);
-    setStudents(roster);
-    setCapacity(Number(rules?.siSoToiDa) || DEFAULT_CLASS_SIZE);
-    return roster;
-  }
-
-  async function loadData() {
-    setLoading(true);
-    setLoadError("");
-    try {
-      await refreshClasses();
-    } catch (error) {
-      setLoadError(error.message || "Không tải được danh sách lớp.");
-    } finally {
-      setLoading(false);
-    }
-  }
+    ]);
+    setAllClasses(clss);
+    setTeachers(tchs);
+    setStudents(stus);
+  };
 
   useEffect(() => {
-    let active = true;
-    queueMicrotask(() => { if (active) loadData(); });
-    return () => { active = false; };
+    loadData();
   }, []);
 
   const filteredClasses = useMemo(() => {
@@ -91,42 +51,42 @@ export default function ClassesPage() {
 
   const handleCreateClass = async (e) => {
     e.preventDefault();
-    if (creating.current) return;
     if (!classForm.tenLop.trim()) {
       setToast({ message: "Vui lòng nhập tên lớp học.", type: "danger" });
       return;
     }
     try {
-      creating.current = true;
-      classData(await catalogService.createClass({
+      await catalogService.createClass({
         ...classForm,
         tenLop: classForm.tenLop.trim(),
-      }));
+      });
       setOpenCreate(false);
       setClassForm({ tenLop: "", khoi: 10, gvcnId: "" });
       setToast({ message: "Đã tạo lớp học mới.", type: "success" });
       loadData();
     } catch (err) {
       setToast({ message: err.message, type: "danger" });
-    } finally {
-      creating.current = false;
     }
   };
 
-  async function verifyEnrollment(ids) {
-    const roster = await refreshClasses();
-    const members = new Set(roster.filter((s) => Number(s.lopId) === Number(detail.id)).map((s) => Number(s.id)));
-    if (!ids.every((id) => members.has(id))) {
-      return false;
+  const handleAssignStudent = async (e) => {
+    e.preventDefault();
+    if (!assignClass || !selectedStudentId) return;
+    try {
+      await catalogService.assignStudentToClass(assignClass.id, selectedStudentId);
+      setAssignClass(null);
+      setSelectedStudentId("");
+      setToast({ message: `Đã xếp học sinh vào lớp ${assignClass.tenLop}.`, type: "success" });
+      loadData();
+    } catch (err) {
+      setToast({ message: err.message, type: "danger" });
     }
-    setToast({ message: `Đã xếp ${ids.length} học sinh vào lớp ${detail.tenLop}.`, type: "success" });
-    return true;
-  }
+  };
 
   const renderCapacity = (siSo = 0) => {
-    const pct = Math.min(100, Math.round((siSo / capacity) * 100));
+    const pct = Math.min(100, Math.round((siSo / MAX_CLASS_SIZE) * 100));
     const status =
-      siSo >= capacity ? "full" : siSo >= capacity - 1 ? "warn" : "normal";
+      siSo >= MAX_CLASS_SIZE ? "full" : siSo >= MAX_CLASS_SIZE - 1 ? "warn" : "normal";
 
     return (
       <div className="class-capacity-cell">
@@ -134,7 +94,7 @@ export default function ClassesPage() {
           <div className={`class-capacity-fill ${status}`} style={{ width: `${pct}%` }} />
         </div>
         <span className={`class-capacity-text ${status}`}>
-          {siSo}/{capacity}
+          {siSo}/{MAX_CLASS_SIZE}
         </span>
       </div>
     );
@@ -146,20 +106,19 @@ export default function ClassesPage() {
         <div>
           <h1 className="classes-title">Quản lý lớp học và xếp lớp (A06–A08)</h1>
           <p className="classes-subtitle">
-            Xem danh sách học sinh, xếp lớp và phân công giảng dạy theo từng lớp.
+            Danh sách lớp theo khối 10, 11, 12, sĩ số (tối đa {MAX_CLASS_SIZE} HS) và phân công giáo viên chủ nhiệm
           </p>
         </div>
         <button
           type="button"
           className="classes-add-btn"
-          disabled={loading || !!loadError}
           onClick={() => setOpenCreate(true)}
         >
           + Tạo lớp mới
         </button>
       </div>
 
-      <Toast {...toast} onClose={() => setToast({ message: "" })} />
+      <Toast message={toast.message} type={toast.type} />
 
       <div className="classes-card">
         <div className="grade-pills" role="tablist" aria-label="Lọc theo khối">
@@ -182,61 +141,54 @@ export default function ClassesPage() {
           ))}
         </div>
 
-        {loadError ? (
-          <div role="alert">{loadError} <Button variant="outline" onClick={loadData}>Thử lại</Button></div>
-        ) : loading ? <p role="status">Đang tải danh sách lớp…</p> : (
-          <DataTable
-            data={filteredClasses}
-            emptyText="Chưa có lớp học nào thuộc khối này."
-            columns={[
-              {
-                key: "tenLop",
-                title: "Tên lớp",
-                render: (r) => <button type="button" className="class-code-cell" onClick={() => openDetail(r)}>{r.tenLop}</button>,
+        <DataTable
+          data={filteredClasses}
+          emptyText="Chưa có lớp học nào thuộc khối này."
+          columns={[
+            {
+              key: "tenLop",
+              title: "Tên lớp",
+              render: (r) => <span className="class-code-cell">{r.tenLop}</span>,
+            },
+            {
+              key: "khoi",
+              title: "Khối",
+              render: (r) => <span className="badge">Khối {r.khoi}</span>,
+            },
+            { key: "tenNamhoc", title: "Năm học" },
+            {
+              key: "tenGvcn",
+              title: "Giáo viên chủ nhiệm",
+              render: (r) => r.tenGvcn || "Chưa phân công",
+            },
+            {
+              key: "siSo",
+              title: `Sĩ số (tối đa ${MAX_CLASS_SIZE})`,
+              render: (r) => renderCapacity(r.siSo),
+            },
+            {
+              key: "actions",
+              title: "Thao tác",
+              render: (r) => {
+                const isFull = Number(r.siSo) >= MAX_CLASS_SIZE;
+                return (
+                  <button
+                    type="button"
+                    className="assign-btn"
+                    disabled={isFull}
+                    onClick={() => {
+                      setAssignClass(r);
+                      setSelectedStudentId(students[0]?.id ? String(students[0].id) : "");
+                    }}
+                  >
+                    {isFull ? "Đã đủ sĩ số" : "+ Xếp học sinh"}
+                  </button>
+                );
               },
-              {
-                key: "khoi",
-                title: "Khối",
-                render: (r) => <span className="badge">Khối {r.khoi}</span>,
-              },
-              { key: "tenNamhoc", title: "Năm học" },
-              {
-                key: "tenGvcn",
-                title: "Giáo viên chủ nhiệm",
-                render: (r) => r.tenGvcn || "Chưa phân công",
-              },
-              {
-                key: "siSo",
-                title: `Sĩ số (tối đa ${capacity})`,
-                render: (r) => renderCapacity(r.siSo),
-              },
-              {
-                key: "actions",
-                title: "Thao tác",
-                render: (r) => {
-                  const isFull = Number(r.siSo) >= capacity;
-                  return (
-                    <div className="class-row-actions">
-                      <Button size="sm" variant="outline" onClick={() => openDetail(r)}>
-                        Chi tiết
-                      </Button>
-                      <button type="button" className="assign-btn" disabled={isFull} onClick={() => openDetail(r, true)}>
-                        {isFull ? "Đã đủ sĩ số" : "+ Xếp học sinh"}
-                      </button>
-                    </div>
-                  );
-                },
-              },
-            ]}
-          />
-        )}
+            },
+          ]}
+        />
       </div>
-
-      {detail && !loadError && (
-        <ClassDetails key={detail.id} item={detail} capacity={capacity} teachers={teachers}
-          members={students.filter((s) => Number(s.lopId) === Number(detail.id))}
-          startEnrollment={startEnrollment} students={students} classes={allClasses} onVerify={verifyEnrollment} onClose={() => setDetailId(null)} />
-      )}
 
       <Modal
         isOpen={openCreate}
@@ -281,6 +233,45 @@ export default function ClassesPage() {
             </button>
             <button type="submit" className="btn btn-primary">
               Lưu lớp học
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(assignClass)}
+        title={`Xếp học sinh vào lớp ${assignClass?.tenLop || ""} (A08)`}
+        onClose={() => setAssignClass(null)}
+        maxWidth="480px"
+      >
+        <form onSubmit={handleAssignStudent}>
+          {assignClass && (
+            <div className="assign-summary-box">
+              <span>Sĩ số hiện tại lớp <strong>{assignClass.tenLop}</strong></span>
+              <span className="badge">
+                {assignClass.siSo}/{MAX_CLASS_SIZE} học sinh
+              </span>
+            </div>
+          )}
+          <SelectField
+            label="Chọn học sinh"
+            value={selectedStudentId}
+            onChange={(e) => setSelectedStudentId(e.target.value)}
+            options={students.map((s) => ({
+              value: s.id,
+              label: `${s.hoTen} (${s.tenLop})`,
+            }))}
+          />
+          <div className="classes-modal-actions">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setAssignClass(null)}
+            >
+              Hủy
+            </button>
+            <button type="submit" className="btn btn-primary">
+              Xác nhận xếp lớp
             </button>
           </div>
         </form>

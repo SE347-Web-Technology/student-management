@@ -167,6 +167,20 @@
   cursor: not-allowed;
 }
 
+.assign-summary-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-primary-light);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  font-size: 13px;
+  color: var(--color-text);
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
 .classes-modal-actions {
   margin-top: 14px;
   display: flex;
@@ -177,160 +191,5 @@
 @media (max-width: 640px) {
   .classes-card {
     padding: 16px;
-  }
-}
-
-.classes-page .class-code-cell {
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  text-underline-offset: 3px;
-}
-
-.classes-page .class-code-cell:hover {
-  text-decoration: underline;
-}
-
-.class-row-actions,
-.class-detail-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.class-row-actions > * {
-  white-space: nowrap;
-}
-
-.class-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  font-size: 14px;
-  color: var(--color-text);
-}
-
-.class-detail .ui-tabs {
-  align-self: flex-start;
-}
-
-.class-detail-info,
-.class-teaching-form {
-  display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr;
-  gap: 14px;
-  border-radius: 12px;
-  background: var(--color-bg);
-  padding: 16px;
-}
-
-.class-detail-info dt {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  margin-bottom: 4px;
-}
-
-.class-detail-info dd {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.class-detail-toolbar {
-  justify-content: space-between;
-}
-
-.class-teaching-form {
-  grid-template-columns: 1fr 1.4fr 1.6fr;
-}
-
-.class-teaching-form > :is(p, .classes-modal-actions) {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
-.class-detail [role="alert"] {
-  color: var(--color-danger);
-}
-
-@media (max-width: 640px) {
-  .class-detail-info {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .class-detail-info > div:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .class-teaching-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .classes-page .ui-modal:has(.class-detail) {
-    padding: 16px;
-  }
-
-  .class-detail .ui-pagination-pages {
-    flex-wrap: wrap;
-  }
-
-  .classes-page .ui-table-wrap {
-    margin: 0;
-  }
-
-  .classes-page .ui-table,
-  .classes-page .ui-table tbody {
-    display: block;
-  }
-
-  .classes-page .ui-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .classes-page .ui-table tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 0;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .classes-page .ui-table tbody td {
-    border: 0;
-    padding: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .classes-page .ui-table td:is([colspan], :nth-child(n+3)) {
-    grid-column: 1 / -1;
-  }
-
-  .classes-page .ui-table td:nth-child(n+3),
-  .class-detail .ui-table td:first-child {
-    color: var(--color-text-muted);
-  }
-
-  .classes-card .class-code-cell {
-    font-size: 17px;
-  }
-
-  .classes-card td:nth-child(3)::before { content: "Năm học · "; }
-  .classes-card td:nth-child(4)::before { content: "Chủ nhiệm · "; }
-  .class-detail .ui-table tr:has(td:nth-child(5)) td:nth-child(3)::before { content: "Ngày sinh · "; }
-  .class-detail td:nth-child(4)::before { content: "Phụ huynh · "; }
-  .class-detail td:nth-child(5)::before { content: "Điện thoại · "; }
-  .class-detail .ui-table tr:not(:has(td:nth-child(4))) td:nth-child(3)::before { content: "Giáo viên · "; }
-
-  .class-detail .ui-table tbody tr {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .class-detail .ui-table td:nth-child(2) {
-    font-weight: 600;
   }
 }

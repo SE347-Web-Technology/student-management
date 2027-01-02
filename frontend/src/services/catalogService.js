@@ -1,11 +1,6 @@
 import { USE_MOCK, requestApi } from "./apiClient.js";
 import { mockStore } from "../mocks/mockDb.js";
 
-function validId(value) {
-  return (typeof value === "number" || (typeof value === "string" && /^[1-9]\d*$/.test(value)))
-    && Number.isSafeInteger(Number(value)) && Number(value) > 0;
-}
-
 function enrichClass(cls) {
   const gvcn = mockStore.teachers.find((t) => Number(t.id) === Number(cls.gvcnId));
   const yr = mockStore.years.find((y) => Number(y.id) === Number(cls.namhocId));
@@ -52,31 +47,22 @@ export const catalogService = {
     return requestApi("/classes", { method: "POST", body: JSON.stringify(payload) });
   },
 
-  async assignStudentsToClass(classId, studentIds) {
-    if (!validId(classId)) throw new Error("Mã lớp không hợp lệ.");
-    if (!Array.isArray(studentIds) || !studentIds.length || !studentIds.every(validId)) {
-      throw new Error("Danh sách học sinh không hợp lệ.");
-    }
-    const ids = new Set(studentIds.map(Number));
+  async assignStudentToClass(classId, studentId) {
     if (USE_MOCK) {
-      const target = Number(classId);
-      if (!mockStore.classes.some((c) => Number(c.id) === target)) throw new Error("Không tìm thấy lớp.");
-      const selected = mockStore.students.filter((s) => ids.has(Number(s.id)));
-      if (selected.length !== ids.size || selected.some((s) => Number(s.lopId) === target)) {
-        throw new Error("Danh sách học sinh đã thay đổi. Vui lòng tải lại lớp.");
-      }
-      const current = mockStore.students.filter((s) => Number(s.lopId) === target).length;
-      if (current + ids.size > mockStore.rules.siSoToiDa) {
-        throw new Error(`Lớp vượt sĩ số tối đa (${mockStore.rules.siSoToiDa} học sinh).`);
+      const currentCount = mockStore.students.filter(
+        (s) => Number(s.lopId) === Number(classId)
+      ).length;
+      if (currentCount >= mockStore.rules.siSoToiDa) {
+        throw new Error(`Lớp đã đạt sĩ số tối đa (${mockStore.rules.siSoToiDa} học sinh).`);
       }
       mockStore.students = mockStore.students.map((s) =>
-        ids.has(Number(s.id)) ? { ...s, lopId: target } : s
+        Number(s.id) === Number(studentId) ? { ...s, lopId: Number(classId) } : s
       );
       return true;
     }
     return requestApi(`/classes/${classId}/assign-students`, {
       method: "POST",
-      body: JSON.stringify({ studentIds: [...ids] }),
+      body: JSON.stringify({ studentIds: [studentId] }),
     });
   },
 

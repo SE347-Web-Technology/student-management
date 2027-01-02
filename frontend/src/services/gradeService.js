@@ -27,39 +27,32 @@ export const gradeService = {
 
   async saveBatch(rows) {
     if (USE_MOCK) {
-      const passThreshold = mockStore.rules.diemDatMon ?? 5.0;
-      const grades = [...mockStore.grades];
-      const saved = rows.map((row) => {
-        const student = mockStore.students.find((s) => Number(s.id) === Number(row.hocsinhId));
-        const assignment = mockStore.assignments.find((a) =>
-          Number(a.id) === Number(row.phancongId) && Number(a.lopId) === Number(row.lopId) &&
-          Number(a.monhocId) === Number(row.monhocId) && Number(a.hocky) === Number(row.hocky)
+      const passThreshold = mockStore.rules.diemDatMon || 5.0;
+      mockStore.grades = mockStore.grades.map((g) => {
+        const updated = rows.find(
+          (r) =>
+            Number(r.hocsinhId) === Number(g.hocsinhId) &&
+            Number(r.monhocId) === Number(g.monhocId) &&
+            Number(r.hocky) === Number(g.hocky)
         );
-        if (!assignment || !student || Number(student.lopId) !== Number(row.lopId)) {
-          throw new Error("Học sinh hoặc phân công không khớp với bảng điểm.");
-        }
-        const index = grades.findIndex((g) =>
-          Number(g.hocsinhId) === Number(row.hocsinhId) && Number(g.lopId) === Number(row.lopId) &&
-          Number(g.monhocId) === Number(row.monhocId) && Number(g.hocky) === Number(row.hocky)
-        );
-        const avg = calcSubjectAverage(row.thuongXuyen, row.giuaKy, row.cuoiKy);
-        const grade = {
-          ...grades[index],
-          ...row,
-          hoTen: student.hoTen,
-          tenLop: assignment.tenLop,
-          tenMon: assignment.tenMon,
+        if (!updated) return g;
+        const avg = calcSubjectAverage(updated.thuongXuyen, updated.giuaKy, updated.cuoiKy);
+        return {
+          ...g,
+          ...updated,
           diemTrungBinh: avg,
           xepLoai: classifyGrade(avg),
           dat: avg !== null && avg >= passThreshold,
         };
-        if (index < 0) grades.push(grade);
-        else grades[index] = grade;
-        return grade;
       });
-      // Chỉ cập nhật kho mock sau khi toàn bộ bảng hợp lệ.
-      mockStore.grades = grades;
-      return saved;
+      return rows.map((r) =>
+        mockStore.grades.find(
+          (g) =>
+            Number(g.hocsinhId) === Number(r.hocsinhId) &&
+            Number(g.monhocId) === Number(r.monhocId) &&
+            Number(g.hocky) === Number(r.hocky)
+        )
+      );
     }
     return requestApi("/grades/batch", { method: "PUT", body: JSON.stringify(rows) });
   },
