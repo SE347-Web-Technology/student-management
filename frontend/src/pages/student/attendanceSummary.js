@@ -2,7 +2,7 @@ import { isSchoolDate, positiveId, selectSemester, semesterNumber } from "./acad
 
 export const UNKNOWN_ATTENDANCE_TERM = "Chưa xác định được học kỳ điểm danh";
 
-export function summarizeAttendance(history, semester) {
+export function normalizeAttendance(history) {
   const assignments = new Map();
   const records = new Map();
   for (const row of history) {
@@ -29,10 +29,14 @@ export function summarizeAttendance(history, semester) {
     records.set(key, previous ?? row);
   }
 
-  const rows = [...records.values()].map((row) => ({
+  return [...records.values()].map((row) => ({
     ...row,
+    tenMon: typeof row.tenMon === "string" ? row.tenMon.trim() : "",
     hocky: assignments.get(positiveId(row.phancongId)),
   }));
+}
+
+export function summarizeAttendance(rows, semester) {
   const term = selectSemester(rows, semester);
   if (!term.rows) return { ...term, rows, present: null, absent: null };
 

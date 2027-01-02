@@ -33,9 +33,9 @@ async function check(page) {
     if (await menu.isVisible()) await menu.click();
     await page.locator(`aside a[href="/student/${path}"]`).click();
   }
-  async function checkReadOnly(hasSemester = true) {
-    assert.equal(await main.locator("input, textarea, button, [contenteditable=true]").count(), 0);
-    assert.equal(await main.locator("select").count(), Number(hasSemester));
+  async function checkReadOnly(hasSemester = true, calendar = false) {
+    assert.equal(await main.locator("input, textarea, button:not(.sv3-day button), [contenteditable=true]").count(), 0);
+    assert.equal(await main.locator("select").count(), calendar ? 3 : Number(hasSemester));
     if (hasSemester) assert.equal(await semester.count(), 1);
     assert.ok(await main.locator(".ui-table-wrap").evaluateAll((tables) =>
       tables.every((table) => table.scrollWidth <= table.clientWidth)
@@ -94,10 +94,54 @@ async function check(page) {
   assert.equal(await main.locator(".badge-green").count(), 3);
   assert.equal(await main.locator(".badge-amber").innerText(), "Vắng có phép");
   assert.equal(await main.locator(".badge-red").innerText(), "Vắng không phép");
-  await checkReadOnly();
+  await checkReadOnly(true, true);
+  const calendar = main.locator(".sv3-calendar");
+  const details = calendar.locator(".sv3-day-details");
+  assert.equal(await calendar.getByRole("button").count(), 5);
+  assert.ok(await calendar.evaluate((el) => {
+    const box = el.querySelector(".sv3-weeks").getBoundingClientRect();
+    const day = el.querySelector("[aria-pressed=true]").getBoundingClientRect();
+    return day.left >= box.left && day.right <= box.right &&
+      [...el.querySelectorAll(".sv3-weekdays span")].every((label) => label.scrollHeight <= label.clientHeight);
+  }));
+  assert.match(await calendar.innerText(), /60%/);
+  await calendar.getByRole("button", { name: /13\/11\/2026/ }).click();
+  assert.match(await details.innerText(), /Sáng · Toán học · Vắng có phép/);
+  await calendar.getByRole("button", { name: /10\/11\/2026/ }).focus();
+  assert.match(await details.innerText(), /10\/11\/2026/);
   await semester.selectOption("2");
   await main.getByText("Chưa có lịch sử điểm danh").waitFor();
   assert.deepEqual(await stats.allTextContents(), ["0", "0"]);
+
+  assert.equal(await calendar.count(), 0);
+  await page.evaluate(async () => {
+    const { mockStore } = await import("/src/mocks/mockDb.js");
+    const record = mockStore.attendance.find((row) => row.hocsinhId === 1);
+    mockStore.years.push({ id: 22, tenNamhoc: "2025-2026", ngayBatdau: "2025-09-01", ngayKetthuc: "2026-06-01" });
+    mockStore.attendance.push(
+      { ...record, id: 200, phancongId: 22, ngay: "2025-12-28", trangThai: "VANG_CO_PHEP" },
+      { ...record, id: 201, phancongId: 2, tenMon: "Ngữ văn" },
+      { ...record, id: 202, phancongId: 2, tenMon: "Ngữ văn", buoiHoc: "CHIEU", trangThai: "VANG_KHONG_PHEP" },
+    );
+  });
+  await navigate("grades");
+  await navigate("attendance");
+  const subject = main.getByLabel("Môn học", { exact: true });
+  await subject.selectOption("Ngữ văn");
+  assert.deepEqual(await stats.allTextContents(), ["1", "1"]);
+  assert.equal(await main.locator("tbody tr").count(), 2);
+  assert.equal(await calendar.getByRole("button").count(), 1);
+  assert.equal(await calendar.locator("button [data-status]").count(), 2);
+  assert.match(await details.innerText(), /Sáng · Ngữ văn · Có mặt/);
+  assert.match(await details.innerText(), /Chiều · Ngữ văn · Vắng không phép/);
+  await main.getByLabel("Năm học", { exact: true }).selectOption("22");
+  assert.equal(await subject.inputValue(), "");
+  assert.deepEqual(await stats.allTextContents(), ["0", "1"]);
+  assert.match(await details.innerText(), /28\/12\/2025/);
+
+  await navigate("dashboard");
+  await main.locator(".ui-stat .badge-red").waitFor();
+  assert.equal(await stats.nth(2).innerText(), "3"); // Không cộng buổi vắng của năm 2025-2026.
 
   await navigate("discipline");
   await main.getByText("Khen thưởng", { exact: true }).waitFor();
@@ -106,6 +150,16 @@ async function check(page) {
   await login("hs02");
   await main.getByText("Xin chào Nguyễn Hoàng Nam").waitFor();
   await main.getByText("Chưa xác định được học kỳ điểm danh").waitFor();
+  await page.evaluate(async () => {
+    const { catalogService } = await import("/src/services/catalogService.js");
+    catalogService.getYears = async () => { throw new Error("Không tải được danh mục"); };
+  });
+  await navigate("attendance");
+  await main.getByText(/Chưa xác định được năm học/).waitFor();
+  assert.equal(await semester.isDisabled(), true);
+  assert.equal(await semester.inputValue(), "all");
+  assert.deepEqual(await stats.allTextContents(), ["0", "1"]);
+  assert.equal(await calendar.getByRole("button").count(), 1);
   await navigate("discipline");
   await main.getByText("Kỷ luật", { exact: true }).waitFor();
   assert.equal(await main.locator(".badge-green").count(), 0);

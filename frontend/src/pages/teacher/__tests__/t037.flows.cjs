@@ -65,9 +65,9 @@ async function check(page, width, height) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const field = (name) => main.getByLabel(name, { exact: true });
   const text = (value) => main.getByText(value, { exact: true }).first().waitFor();
-  async function checkReadOnly() {
-    assert.equal(await main.locator("form, input, textarea, button, [contenteditable=true]").count(), 0);
-    assert.equal(await main.locator("select").count(), await field("Học kỳ").count());
+  async function checkReadOnly(calendar = false) {
+    assert.equal(await main.locator("form, input, textarea, button:not(.sv3-day button), [contenteditable=true]").count(), 0);
+    assert.equal(await main.locator("select").count(), calendar ? 3 : await field("Học kỳ").count());
   }
   const stats = main.locator(".ui-stat-value");
   const year = field("Năm học");
@@ -432,7 +432,7 @@ async function check(page, width, height) {
   await open("attendance");
   await text("Có mặt");
   assert.deepEqual(await stats.allTextContents(), ["1", "1"]);
-  await checkReadOnly();
+  await checkReadOnly(true);
   assert.equal(await main.locator("tbody tr").count(), 2);
   await open("discipline");
   await text("Đi học trễ 2 buổi liên tiếp");

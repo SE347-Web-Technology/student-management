@@ -2,7 +2,7 @@ import { attendanceService } from "../../services/attendanceService.js";
 import { disciplineService } from "../../services/disciplineService.js";
 import { catalogService } from "../../services/catalogService.js";
 import { isValidScore } from "../../utils/validators.js";
-import { summarizeAttendance } from "./attendanceSummary.js";
+import { normalizeAttendance } from "./attendanceSummary.js";
 import { summarizeGrades } from "./gradeSummary.js";
 import { gradeService } from "../../services/gradeService.js";
 import { studentService } from "../../services/studentService.js";
@@ -79,12 +79,6 @@ export function studentRows(rows, id) {
   return rows;
 }
 
-export function loadAttendance(semester) {
-  return loadStudentData(async (id) =>
-    summarizeAttendance(studentRows(await attendanceService.getByStudent(id), id), semester)
-  );
-}
-
 export function sameDisciplineRecord(row, expected) {
   return positiveId(row.hocsinhId) === positiveId(expected.hocsinhId) &&
     row.loai === expected.loai && row.noiDung === expected.noiDung &&
@@ -117,4 +111,34 @@ export async function loadDisciplineRows(studentId) {
     records.set(id, row);
   }
   return [...records.values()].sort((a, b) => b.ngayGhinhan.localeCompare(a.ngayGhinhan));
+}
+
+export function loadAttendanceHistory() {
+  return loadStudentData(async (id) => {
+    const [history, years] = await Promise.all([
+      attendanceService.getByStudent(id),
+      catalogService.getYears().catch(() => []),
+    ]);
+    const rows = studentRows(history, id);
+    const calendar = Array.isArray(years) ? years.filter((year) =>
+      positiveId(year?.id) && typeof year.tenNamhoc === "string" && year.tenNamhoc.trim() && isSchoolDate(year.ngayBatdau) &&
+      isSchoolDate(year.ngayKetthuc) && year.ngayKetthuc >= year.ngayBatdau &&
+      new Date(year.ngayKetthuc) - new Date(year.ngayBatdau) <= 366 * 86400000
+    ) : [];
+    const groups = new Map();
+    for (const row of rows) {
+      if (!isSchoolDate(row.ngay)) throw new Error("Ngày điểm danh không hợp lệ.");
+      const matches = calendar.filter((year) => year.ngayBatdau <= row.ngay && row.ngay <= year.ngayKetthuc);
+      const year = matches.length === 1 ? matches[0] : null;
+      const key = String(year?.id ?? "unknown-" + row.ngay.slice(0, 4));
+      if (!groups.has(key)) groups.set(key, { key, year, rows: [] });
+      groups.get(key).rows.push(row);
+    }
+    // Chỉ suy ra học kỳ từ phân công trong cùng năm học.
+    for (const group of groups.values()) {
+      group.rows = normalizeAttendance(group.rows)
+        .sort((a, b) => b.ngay.localeCompare(a.ngay) || b.buoiHoc.localeCompare(a.buoiHoc));
+    }
+    return [...groups.values()].sort((a, b) => b.rows[0].ngay.localeCompare(a.rows[0].ngay));
+  });
 }
