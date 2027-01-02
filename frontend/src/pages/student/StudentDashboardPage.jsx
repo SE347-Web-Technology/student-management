@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import DashboardHero from "./DashboardHero.jsx";
 import { useCallback, useState } from "react";
-import { SelectField, StatCard } from "../../components/index.js";
+import { Badge, GRADE_TONE, StatCard } from "../../components/index.js";
+import SemesterSelect from "./SemesterSelect.jsx";
 import { formatAverage } from "./gradeSummary.js";
 import { UNKNOWN_ATTENDANCE_TERM } from "./attendanceSummary.js";
 import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
@@ -44,14 +45,14 @@ function StudentSummary({ user, student }) {
   const attendance = useScopedResource(user, loadTermAttendance);
   return (
     <>
-      <SelectField label="Học kỳ" aria-label="Học kỳ" value={semester}
-        onChange={(event) => setSemester(Number(event.target.value))}
-        options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />
+      <SemesterSelect value={semester} onChange={setSemester} />
       <div className="grid-stats">
-        <StatCard title="Lớp đang học" value={student.tenLop ?? "—"} subtitle={`Mã HS: #${student.id}`} />
-        <StatCard title="Điểm trung bình học kỳ" value={formatAverage(grades.average)}
-          subtitle={grades.status === "ready" ? grades.classification : undefined} />
-        <StatCard title="Số buổi vắng" value={attendance.data?.absent ?? "—"}
+        <StatCard title="Lớp đang học" icon="layers" tone="blue" value={student.tenLop ?? "—"} subtitle={`Mã HS: #${student.id}`} />
+        <StatCard title="Điểm trung bình học kỳ" icon="chart" tone="purple" value={formatAverage(grades.average)}
+          subtitle={grades.status === "ready" && (
+            <Badge tone={GRADE_TONE[grades.classification]}>{grades.classification}</Badge>
+          )} />
+        <StatCard title="Số buổi vắng" icon="calendar" tone="amber" value={attendance.data?.absent ?? "—"}
           subtitle={attendance.data?.status === "unknown-semester" ? UNKNOWN_ATTENDANCE_TERM : undefined} />
       </div>
       {grades.status === "empty" && <p role="status">Học kỳ này chưa có bảng điểm.</p>}

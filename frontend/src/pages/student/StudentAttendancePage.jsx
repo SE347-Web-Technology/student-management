@@ -1,14 +1,15 @@
 // [SV3] Tra cứu lịch sử điểm danh cá nhân (P03)
 import { useCallback, useState } from "react";
-import { DataTable, SelectField, StatCard } from "../../components/index.js";
+import { Badge, DataTable, StatCard } from "../../components/index.js";
+import SemesterSelect from "./SemesterSelect.jsx";
 import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
 import { UNKNOWN_ATTENDANCE_TERM } from "./attendanceSummary.js";
 import { loadAttendance } from "./studentScope.js";
 
 const STATUS_LABEL = {
-  CO_MAT: { text: "Có mặt", cls: "badge-success" },
-  VANG_CO_PHEP: { text: "Vắng có phép", cls: "badge-warning" },
-  VANG_KHONG_PHEP: { text: "Vắng không phép", cls: "badge-danger" },
+  CO_MAT: { text: "Có mặt", tone: "green" },
+  VANG_CO_PHEP: { text: "Vắng có phép", tone: "amber" },
+  VANG_KHONG_PHEP: { text: "Vắng không phép", tone: "red" },
 };
 
 export default function StudentAttendancePage() {
@@ -28,22 +29,21 @@ function StudentAttendance({ user }) {
           <h1 className="page-title">Lịch sử điểm danh</h1>
           <p className="page-subtitle">Theo dõi số buổi có mặt và vắng theo học kỳ.</p>
         </div>
-        <SelectField label="Học kỳ" aria-label="Học kỳ" value={semester}
-          onChange={(event) => setSemester(Number(event.target.value))}
-          options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />
+        <SemesterSelect value={semester} onChange={setSemester} />
       </div>
       {result.status !== "ready" ? <ScopeStatus {...result} /> : <>
         {summary.status === "unknown-semester" && (
           <p role="status">{UNKNOWN_ATTENDANCE_TERM}. Đang hiển thị toàn bộ lịch sử của học sinh.</p>
         )}
         <div className="grid-stats">
-          <StatCard title="Số buổi có mặt" value={summary.present ?? "—"} />
-          <StatCard title="Số buổi vắng" value={summary.absent ?? "—"} />
+          <StatCard title="Số buổi có mặt" icon="check" tone="green" value={summary.present ?? "—"} />
+          <StatCard title="Số buổi vắng" icon="calendar" tone="amber" value={summary.absent ?? "—"} />
         </div>
 
-        <div className="card">
+        <div className="card sv3-history">
           <DataTable
             data={summary.rows}
+            rowKey={(row) => `${row.phancongId}:${row.ngay}:${row.buoiHoc}`}
             emptyText="Chưa có lịch sử điểm danh"
             columns={[
               { key: "ngay", title: "Ngày học", render: (row) => row.ngay.split("-").reverse().join("/") },
@@ -53,8 +53,8 @@ function StudentAttendance({ user }) {
                 key: "trangThai",
                 title: "Trạng thái",
                 render: (r) => {
-                  const st = STATUS_LABEL[r.trangThai] || { text: r.trangThai, cls: "" };
-                  return <span className={`badge ${st.cls}`}>{st.text}</span>;
+                  const { text, tone } = STATUS_LABEL[r.trangThai];
+                  return <Badge tone={tone}>{text}</Badge>;
                 },
               },
             ]}

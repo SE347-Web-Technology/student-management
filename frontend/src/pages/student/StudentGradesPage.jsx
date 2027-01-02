@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { DataTable, SelectField, StatCard } from "../../components/index.js";
+import { DataTable, GRADE_TONE, StatCard } from "../../components/index.js";
+import SemesterSelect from "./SemesterSelect.jsx";
 import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
 import { loadStudentGrades } from "./studentScope.js";
 import { formatAverage } from "./gradeSummary.js";
@@ -38,16 +39,16 @@ function StudentGrades({ user }) {
           <h1 className="page-title">Tra cứu kết quả học tập</h1>
           <p className="page-subtitle">Xem điểm thành phần, điểm trung bình và xếp loại từng môn.</p>
         </div>
-        <SelectField label="Học kỳ" aria-label="Học kỳ" value={hocky}
-          onChange={(event) => setHocky(Number(event.target.value))}
-          options={[1, 2].map((value) => ({ value, label: `Học kỳ ${value}` }))} />
+        <SemesterSelect value={hocky} onChange={setHocky} />
       </div>
       {result.status === "empty" ? <p role="status">Học kỳ này chưa có bảng điểm.</p>
         : result.status !== "ready" ? <ScopeStatus {...result} /> : (
           <>
             <div className="grid-stats">
-              <StatCard title="Điểm trung bình học kỳ" value={formatAverage(result.average)} subtitle={`Học kỳ ${hocky}`} />
-              <StatCard title="Xếp loại học lực" value={result.classification} />
+              <StatCard title="Điểm trung bình học kỳ" icon="chart" tone="purple"
+                value={formatAverage(result.average)} subtitle={`Học kỳ ${hocky}`} />
+              <StatCard title="Xếp loại học lực" icon="award" tone={GRADE_TONE[result.classification]}
+                value={result.classification} />
             </div>
             {showCards ? (
               <div className="sv3-grade-cards">
@@ -64,7 +65,7 @@ function StudentGrades({ user }) {
               </div>
             ) : (
               <div className="card sv3-grade-table">
-                <DataTable data={result.rows}
+                <DataTable data={result.rows} rowKey={(row) => row.monhocId}
                   columns={[{ key: "tenMon", title: "Môn học" }, ...scoreColumns]} />
               </div>
             )}
