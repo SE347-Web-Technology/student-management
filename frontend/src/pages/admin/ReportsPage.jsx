@@ -18,12 +18,12 @@ import { exportCsv } from "../../utils/exportCsv.js";
 
 const TARGET = 90;
 const pct = (a, b) => (b ? (a / b) * 100 : 0);
-const rateColor = (p) => (p >= TARGET ? "var(--color-primary)" : "var(--color-warning)");
+const rateColor = (p) => (p >= TARGET ? "var(--color-info)" : "var(--color-warning)");
 const byClassName = (a, b) => a.tenLop.localeCompare(b.tenLop, "vi", { numeric: true });
 
 const GRADE_COLORS = {
   Giỏi: "var(--color-success)",
-  Khá: "var(--color-primary)",
+  Khá: "var(--color-info)",
   "Trung bình": "var(--color-warning)",
   "Chưa đạt": "var(--color-danger)",
 };
@@ -183,7 +183,7 @@ function SubjectReport({ rows, subjectName, hocky }) {
           <hr className="ui-divider" />
           <Legend
             items={[
-              { label: `Đạt mục tiêu (≥ ${TARGET}%)`, color: "var(--color-primary)" },
+              { label: `Đạt mục tiêu (≥ ${TARGET}%)`, color: "var(--color-info)" },
               { label: `Dưới mục tiêu (< ${TARGET}%)`, color: "var(--color-warning)" },
             ]}
           />
@@ -301,7 +301,7 @@ function SemesterReport({ rows, hocky }) {
               <div className="ui-mini-bar" key={khoi}>
                 <span>Khối {khoi}</span>
                 <span className="track">
-                  <span className="fill" style={{ width: `${avg * 10}%`, background: avg >= 6.5 ? "var(--color-primary)" : "var(--color-warning)" }} />
+                  <span className="fill" style={{ width: `${avg * 10}%`, background: avg >= 6.5 ? "var(--color-info)" : "var(--color-warning)" }} />
                 </span>
                 <strong>{g.n ? avg.toFixed(2) : "—"}</strong>
               </div>

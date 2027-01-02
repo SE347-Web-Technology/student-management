@@ -409,7 +409,7 @@ select.ui-input {
 .ui-note {
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--color-primary-light);
+  background: var(--color-info-light);
   color: var(--color-info-text);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -477,6 +477,13 @@ select.ui-input {
 .tone-pink { background: #fce7f3; color: #db2777; }
 .tone-purple { background: #f5f3ff; color: #7c3aed; }
 .tone-red { background: #fef2f2; color: #dc2626; }
+
+[data-theme="dark"] .tone-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+[data-theme="dark"] .tone-green { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+[data-theme="dark"] .tone-amber { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+[data-theme="dark"] .tone-pink { background: rgba(244, 114, 182, 0.18); color: #f472b6; }
+[data-theme="dark"] .tone-purple { background: rgba(167, 139, 250, 0.18); color: #a78bfa; }
+[data-theme="dark"] .tone-red { background: rgba(248, 113, 113, 0.18); color: #f87171; }
 
 .ui-table-wrap {
   overflow-x: auto;
@@ -949,7 +956,7 @@ select.ui-input {
 .ui-mini-bar .track {
   height: 8px;
   border-radius: 4px;
-  background: #e2e8f0;
+  background: var(--color-border);
   overflow: hidden;
 }
 

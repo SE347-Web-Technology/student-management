@@ -190,8 +190,8 @@ textarea {
 }
 
 .badge-blue {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
+  background: var(--color-info-light);
+  color: var(--color-info-text);
 }
 
 .badge-pink {
@@ -207,6 +207,42 @@ textarea {
 .badge-gray {
   background: #f1f5f9;
   color: #475569;
+}
+
+/* [SV2] Badge & nút phụ ở Dark Mode */
+[data-theme="dark"] .badge-pink {
+  background: rgba(244, 114, 182, 0.18);
+  color: #f9a8d4;
+}
+
+[data-theme="dark"] .badge-purple {
+  background: rgba(167, 139, 250, 0.18);
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .badge-gray {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .btn-soft {
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+[data-theme="dark"] .btn-soft:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.28);
+}
+
+[data-theme="dark"] .btn-danger-soft {
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+[data-theme="dark"] .btn-danger-soft:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.28);
+}
+
+[data-theme="dark"] .btn-ghost:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
 }
 
 .toolbar {

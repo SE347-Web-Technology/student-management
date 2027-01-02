@@ -6,7 +6,7 @@ export function BarChart({
   min = 50,
   max = 100,
   threshold = 90,
-  color = "var(--color-primary)",
+  color = "var(--color-info)",
   belowColor = "var(--color-warning)",
   format = (v) => `${v.toFixed(1)}%`,
 }) {
@@ -38,7 +38,7 @@ export function DonutChart({ segments = [], size = 150, thickness = 26, centerLa
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Biểu đồ phân bố">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e2e8f0" strokeWidth={thickness} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-border)" strokeWidth={thickness} />
       {total > 0 &&
         segments.map((s) => {
           const len = (s.value / total) * circumference;
