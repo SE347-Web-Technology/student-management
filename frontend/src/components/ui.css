@@ -483,7 +483,7 @@ select.ui-input {
 
 .ui-table td {
   padding: 13px 14px;
-  background: #ffffff;
+  background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
@@ -500,7 +500,7 @@ select.ui-input {
 }
 
 .ui-table tbody tr:hover td {
-  background: #fbfdff;
+  background: var(--color-surface-subtle);
 }
 
 .ui-table tr.is-total td {
@@ -531,7 +531,7 @@ select.ui-input {
   width: 90px;
   height: 6px;
   border-radius: 3px;
-  background: #e2e8f0;
+  background: var(--color-border);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -567,7 +567,7 @@ select.ui-input {
   padding: 0 8px;
   border-radius: 8px;
   border: 1px solid var(--color-border);
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--color-text);
   font-size: 0.8125rem;
   font-weight: 500;

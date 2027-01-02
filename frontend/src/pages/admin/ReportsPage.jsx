@@ -246,7 +246,7 @@ function SemesterReport({ rows, hocky }) {
     { key: "tenLop", title: "Lớp", render: (r) => <span className="text-link">{r.tenLop}</span> },
     { key: "siSo", title: "Sĩ số" },
     { key: "gioi", title: "Giỏi", render: (r) => <strong style={{ color: "var(--color-success-text)" }}>{r.gioi}</strong> },
-    { key: "kha", title: "Khá", render: (r) => <strong style={{ color: "#1d4ed8" }}>{r.kha}</strong> },
+    { key: "kha", title: "Khá", render: (r) => <strong style={{ color: "var(--color-info-text)" }}>{r.kha}</strong> },
     { key: "tb", title: "TB", render: (r) => <strong style={{ color: "var(--color-warning-text)" }}>{r.tb}</strong> },
     { key: "chuaDat", title: "Chưa đạt", render: (r) => <strong className="text-danger">{r.chuaDat}</strong> },
     { key: "tyLe", title: "Tỷ lệ đạt", render: (r) => { const p = pct(passOf(r), evaluated(r)); return <ProgressCell percent={p} color={rateColor(p)} />; } },
