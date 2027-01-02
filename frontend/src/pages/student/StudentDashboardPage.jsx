@@ -1,66 +1,64 @@
-// [SV3] Trang chủ Cổng Học sinh / Phụ huynh (P01)
-import { useEffect, useState } from "react";
-import { StatCard } from "../../components/index.js";
-import { authService } from "../../services/authService.js";
-import { studentService } from "../../services/studentService.js";
-import { gradeService } from "../../services/gradeService.js";
-import { attendanceService } from "../../services/attendanceService.js";
-import { classifyGrade } from "../../utils/gradeCalculator.js";
+import { Link } from "react-router-dom";
+import DashboardHero from "./DashboardHero.jsx";
+import { useCallback, useState } from "react";
+import { Badge, GRADE_TONE, StatCard } from "../../components/index.js";
+import SemesterSelect from "./SemesterSelect.jsx";
+import { formatAverage } from "./gradeSummary.js";
+import { summarizeAttendance, UNKNOWN_ATTENDANCE_TERM } from "./attendanceSummary.js";
+import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
+import { loadAttendanceHistory, loadStudentGrades, loadStudentScope } from "./studentScope.js";
 
 export default function StudentDashboardPage() {
-  const user = authService.getCurrentUser();
-  const [student, setStudent] = useState(null);
-  const [summary, setSummary] = useState({ avg: "—", rank: "—", absent: 0 });
+  return <ScopedPage role="PHU_HUYNH">{(user) => <StudentDashboard user={user} />}</ScopedPage>;
+}
 
-  useEffect(() => {
-    const hsId = user?.linkedId || 1;
-    Promise.all([
-      studentService.getById(hsId),
-      gradeService.getByStudent(hsId, 1),
-      attendanceService.getByStudent(hsId),
-    ]).then(([stu, grades, atts]) => {
-      setStudent(stu);
-      const valid = grades.filter((g) => g.diemTrungBinh !== null);
-      const avg = valid.length
-        ? Number((valid.reduce((a, b) => a + b.diemTrungBinh, 0) / valid.length).toFixed(1))
-        : null;
-      const absent = atts.filter((a) => a.trangThai !== "CO_MAT").length;
-      setSummary({
-        avg: avg ?? "Chưa đủ điểm",
-        rank: classifyGrade(avg),
-        absent,
-      });
-    });
-  }, []);
-
+function StudentDashboard({ user }) {
+  const profile = useScopedResource(user, loadStudentScope);
+  if (profile.status !== "ready") return <ScopeStatus {...profile} />;
+  const { student, schoolYear } = profile;
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Trang chủ Học sinh / Phụ huynh (P01)</h1>
-          <p className="page-subtitle">
-            Xin chào {student?.hoTen || user?.fullName} – Năm học 2026-2027
-          </p>
+    <div className="dashboard-page">
+      <DashboardHero title="Trang chủ Học sinh / Phụ huynh" name={student.hoTen}
+        summary={schoolYear?.tenNamhoc ?? student.tenNamhoc ?? "Chưa xác định năm học"}>
+        <Link to="/student/grades" className="hero-btn-white">Xem bảng điểm</Link>
+        <Link to="/student/attendance" className="hero-btn-glass">Lịch sử điểm danh</Link>
+      </DashboardHero>
+      <StudentSummary user={user} student={student} />
+      <div className="card">
+        <h2 className="card-title">Thông tin cá nhân</h2>
+        <div className="grid-2">
+          <div><strong>Ngày sinh:</strong> {student.ngaySinh || "—"}</div>
+          <div><strong>Email:</strong> {student.email || "—"}</div>
+          <div><strong>Phụ huynh:</strong> {student.tenPhuHuynh || "—"}</div>
+          <div><strong>SĐT liên hệ:</strong> {student.sdtPhuHuynh || "—"}</div>
         </div>
       </div>
-
-      <div className="grid-stats">
-        <StatCard title="Lớp đang học" value={student?.tenLop || "—"} subtitle={`Mã HS: #${student?.id || 1}`} />
-        <StatCard title="Điểm TB học kỳ I" value={summary.avg} subtitle={`Xếp loại: ${summary.rank}`} />
-        <StatCard title="Số buổi vắng" value={summary.absent} subtitle="Trong học kỳ hiện tại" />
-      </div>
-
-      {student && (
-        <div className="card">
-          <h3 style={{ marginBottom: "10px" }}>Thông tin cá nhân</h3>
-          <div className="grid-2" style={{ fontSize: "0.92rem" }}>
-            <div><strong>Ngày sinh:</strong> {student.ngaySinh}</div>
-            <div><strong>Email:</strong> {student.email}</div>
-            <div><strong>Phụ huynh:</strong> {student.tenPhuHuynh}</div>
-            <div><strong>SĐT liên hệ:</strong> {student.sdtPhuHuynh}</div>
-          </div>
-        </div>
-      )}
     </div>
+  );
+}
+
+function StudentSummary({ user, student }) {
+  const [semester, setSemester] = useState(1);
+  const loadGrades = useCallback(() => loadStudentGrades(semester), [semester]);
+  const grades = useScopedResource(user, loadGrades);
+  const attendance = useScopedResource(user, loadAttendanceHistory);
+  const latest = attendance.data?.[0];
+  const summary = attendance.status === "ready" ? summarizeAttendance(latest?.rows ?? [], semester) : null;
+  return (
+    <>
+      <SemesterSelect value={semester} onChange={setSemester} />
+      <div className="grid-stats">
+        <StatCard title="Lớp đang học" icon="layers" tone="blue" value={student.tenLop ?? "—"} subtitle={`Mã HS: #${student.id}`} />
+        <StatCard title="Điểm trung bình học kỳ" icon="chart" tone="purple" value={formatAverage(grades.average)}
+          subtitle={grades.status === "ready" && (
+            <Badge tone={GRADE_TONE[grades.classification]}>{grades.classification}</Badge>
+          )} />
+        <StatCard title="Số buổi vắng" icon="calendar" tone="amber" value={summary?.absent ?? "—"}
+          subtitle={summary?.status === "unknown-semester" ? UNKNOWN_ATTENDANCE_TERM : latest?.year?.tenNamhoc} />
+      </div>
+      {grades.status === "empty" && <p role="status">Học kỳ này chưa có bảng điểm.</p>}
+      {!grades.rows && <ScopeStatus {...grades} />}
+      {attendance.status !== "ready" && <ScopeStatus {...attendance} />}
+    </>
   );
 }

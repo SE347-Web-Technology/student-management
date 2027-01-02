@@ -1,67 +1,76 @@
-// [SV3] Tra cứu bảng điểm cá nhân chuẩn Responsive Desktop & Mobile (P02, M03)
-import { useEffect, useState } from "react";
-import { DataTable, StatCard } from "../../components/index.js";
-import { gradeService } from "../../services/gradeService.js";
-import { authService } from "../../services/authService.js";
-import { classifyGrade } from "../../utils/gradeCalculator.js";
+import { useCallback, useState } from "react";
+import { DataTable, GRADE_TONE, StatCard } from "../../components/index.js";
+import SemesterSelect from "./SemesterSelect.jsx";
+import { ScopedPage, ScopeStatus, useScopedResource } from "./ScopedPage.jsx";
+import { loadStudentGrades } from "./studentScope.js";
+import { formatAverage } from "./gradeSummary.js";
+import { SubjectClassification, useGradeCards } from "./GradePresentation.jsx";
+
+function displayScore(score) {
+  return score == null || score === "" ? "—" : score;
+}
+
+const scoreColumns = [
+  { key: "thuongXuyen", title: "Thường xuyên", render: (row) => row.thuongXuyen?.map(displayScore).join(", ") || "—" },
+  { key: "giuaKy", title: "Giữa kỳ", render: (row) => displayScore(row.giuaKy) },
+  { key: "cuoiKy", title: "Cuối kỳ", render: (row) => displayScore(row.cuoiKy) },
+  { key: "diemTrungBinh", title: "ĐTB môn", render: (row) => formatAverage(row.diemTrungBinh) },
+  { key: "xepLoai", title: "Xếp loại", render: (row) => <SubjectClassification row={row} /> },
+];
 
 export default function StudentGradesPage() {
-  const [grades, setGrades] = useState([]);
+  return (
+    <div className="sv3-grades-page">
+      <ScopedPage role="PHU_HUYNH">{(user) => <StudentGrades user={user} />}</ScopedPage>
+    </div>
+  );
+}
+
+function StudentGrades({ user }) {
   const [hocky, setHocky] = useState(1);
-  const user = authService.getCurrentUser();
-
-  useEffect(() => {
-    gradeService.getByStudent(user?.linkedId || 1, hocky).then(setGrades);
-  }, [hocky]);
-
-  const valid = grades.filter((g) => g.diemTrungBinh !== null);
-  const avgHk = valid.length
-    ? Number((valid.reduce((a, b) => a + b.diemTrungBinh, 0) / valid.length).toFixed(1))
-    : null;
+  const load = useCallback(() => loadStudentGrades(hocky), [hocky]);
+  const result = useScopedResource(user, load);
+  const showCards = useGradeCards();
 
   return (
-    <div>
+    <>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Tra cứu kết quả học tập (P02, M03)</h1>
-          <p className="page-subtitle">Bảng điểm chi tiết theo môn học và xếp loại học kỳ</p>
+          <h1 className="page-title">Tra cứu kết quả học tập</h1>
+          <p className="page-subtitle">Xem điểm thành phần, điểm trung bình và xếp loại từng môn.</p>
         </div>
-        <select
-          className="input-inline"
-          value={hocky}
-          onChange={(e) => setHocky(Number(e.target.value))}
-        >
-          <option value={1}>Học kỳ 1</option>
-          <option value={2}>Học kỳ 2</option>
-        </select>
+        <SemesterSelect value={hocky} onChange={setHocky} />
       </div>
-
-      <div className="grid-stats">
-        <StatCard title="Điểm trung bình học kỳ" value={avgHk ?? "—"} subtitle={`Học kỳ ${hocky}`} />
-        <StatCard title="Xếp loại học lực" value={classifyGrade(avgHk)} subtitle="Tính trên các môn đã có điểm" />
-      </div>
-
-      <div className="card">
-        <DataTable
-          data={grades}
-          columns={[
-            { key: "tenMon", title: "Môn học" },
-            { key: "thuongXuyen", title: "Thường xuyên", render: (r) => (r.thuongXuyen || []).join(", ") },
-            { key: "giuaKy", title: "Giữa kỳ" },
-            { key: "cuoiKy", title: "Cuối kỳ" },
-            { key: "diemTrungBinh", title: "ĐTB môn" },
-            {
-              key: "xepLoai",
-              title: "Xếp loại",
-              render: (r) => (
-                <span className={`badge ${r.dat ? "badge-success" : "badge-danger"}`}>
-                  {r.xepLoai}
-                </span>
-              ),
-            },
-          ]}
-        />
-      </div>
-    </div>
+      {result.status === "empty" ? <p role="status">Học kỳ này chưa có bảng điểm.</p>
+        : result.status !== "ready" ? <ScopeStatus {...result} /> : (
+          <>
+            <div className="grid-stats">
+              <StatCard title="Điểm trung bình học kỳ" icon="chart" tone="purple"
+                value={formatAverage(result.average)} subtitle={`Học kỳ ${hocky}`} />
+              <StatCard title="Xếp loại học lực" icon="award" tone={GRADE_TONE[result.classification]}
+                value={result.classification} />
+            </div>
+            {showCards ? (
+              <div className="sv3-grade-cards">
+                {result.rows.map((row) => (
+                  <article className="card" key={row.monhocId}>
+                    <h2>{row.tenMon}</h2>
+                    <dl className="sv3-grade-fields">
+                      {scoreColumns.map(({ key, title, render }) => (
+                        <div key={key}><dt>{title}</dt><dd>{render(row)}</dd></div>
+                      ))}
+                    </dl>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="card sv3-grade-table">
+                <DataTable data={result.rows} rowKey={(row) => row.monhocId}
+                  columns={[{ key: "tenMon", title: "Môn học" }, ...scoreColumns]} />
+              </div>
+            )}
+          </>
+        )}
+    </>
   );
 }
