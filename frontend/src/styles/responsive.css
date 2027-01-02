@@ -76,7 +76,7 @@
 .sv3-page :is(input, select) {
   max-width: 100%;
   color: var(--color-text);
-  background: var(--color-input-bg) !important;
+  background-color: var(--color-input-bg) !important;
 }
 
 .sv3-page :is(input, select):focus-visible {
@@ -147,6 +147,10 @@
 .sv3-grades-page td:first-child {
   min-width: 9rem;
   overflow-wrap: anywhere;
+}
+
+.sv3-grade-editor td:nth-child(2) {
+  overflow-wrap: normal;
 }
 
 .sv3-grade-editor td:has(input) {
@@ -229,6 +233,12 @@
     align-items: stretch;
   }
 
+  /* Bảng chuyển thành thẻ nên không cần bù khoảng cách giữa các dòng của DataTable. */
+  .sv3-page :is(.sv3-assignments, .sv3-history) .ui-table-wrap,
+  .sv3-page .ui-table-wrap:has(td select) {
+    margin-block: 0;
+  }
+
   /* Xếp từng dòng theo chiều dọc, giữ tiêu đề cột cho trình đọc màn hình. */
   .sv3-page :is(.sv3-assignments table, .sv3-history table, table:has(td select)),
   .sv3-page :is(.sv3-assignments table, .sv3-history table, table:has(td select)) tbody {
@@ -252,8 +262,14 @@
   }
 
   .sv3-page :is(.sv3-assignments, .sv3-history) td,
-  .sv3-page tr:has(td select) td {
+  .sv3-page .ui-table tr:has(td select) td {
+    border: 0;
     padding: 0 !important;
+  }
+
+  .sv3-page :is(.sv3-assignments, .sv3-history) tbody tr + tr,
+  .sv3-page tr + tr:has(td select) {
+    border-top: 1px solid var(--color-border);
   }
 
   .sv3-assignments tbody tr td:last-child,

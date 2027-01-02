@@ -33,7 +33,7 @@ async function check(page) {
 
   const button = (name) => page.getByRole("button", { name, exact: true });
   const navigate = async (path) => {
-    const menu = button("Menu");
+    const menu = button("Mở menu điều hướng");
     if (await menu.isVisible()) await menu.click();
     await page.locator(`aside a[href="/teacher/${path}"]`).click();
     await page.locator('main select[aria-label="Phân công"]').selectOption("1");
@@ -45,6 +45,23 @@ async function check(page) {
 
   await page.getByRole("link", { name: "Nhập điểm môn học", exact: true }).click();
   const firstScore = page.locator("main form input").first();
+  await firstScore.waitFor();
+  const assignment = page.getByRole("combobox", { name: "Phân công", exact: true });
+  assert.notEqual(await assignment.evaluate((el) => getComputedStyle(el).backgroundImage), "none");
+  if (page.viewportSize().width > 600) {
+    const classCell = page.locator("main tbody tr").first().locator("td").nth(1);
+    assert.equal(await classCell.evaluate((cell) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getClientRects().length;
+    }), 1, "Mã lớp phải nằm trên một dòng");
+  }
+
+  await firstScore.fill("11");
+  await button("Lưu bảng điểm").click();
+  await page.getByText("Điểm không hợp lệ", { exact: true }).first().waitFor();
+  assert.equal(await firstScore.getAttribute("aria-invalid"), "true");
+  assert.equal(await page.evaluate(() => fixture.writes), 0);
   await firstScore.fill("7");
   await button("Lưu bảng điểm").click();
   await button("Kiểm tra lại bảng điểm").click();
