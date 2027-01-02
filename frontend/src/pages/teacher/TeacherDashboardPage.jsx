@@ -27,15 +27,16 @@ function TeacherDashboard({ user }) {
         </>}
       </DashboardHero>
       <div className="grid-stats">
-        <StatCard title="Số lớp phân công" value={new Set(assignments.map((row) => row.lopId)).size} />
-        <StatCard title="Năm học" value={years.join(", ") || "—"} />
-        <StatCard title="Học kỳ được phân công" value={semesters.join(", ") || "—"} />
+        <StatCard title="Số lớp phân công" icon="layers" tone="blue" value={new Set(assignments.map((row) => row.lopId)).size} />
+        <StatCard title="Năm học" icon="calendar" tone="green" value={years.join(", ") || "—"} />
+        <StatCard title="Học kỳ được phân công" icon="book" tone="purple" value={semesters.join(", ") || "—"} />
       </div>
 
       <div className="card sv3-assignments">
         <h2 className="card-title">Phân công giảng dạy</h2>
         <DataTable
           data={assignments}
+          rowKey={(row) => row.id}
           emptyText="Bạn chưa được phân công lớp nào."
           columns={[
             { key: "tenLop", title: "Lớp" },

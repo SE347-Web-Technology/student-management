@@ -90,13 +90,6 @@
   border-color: var(--color-danger) !important;
 }
 
-/* Toast dùng nền sáng cố định, giới hạn màu chữ tương phản trong thông báo. */
-.sv3-feedback {
-  --color-success: #166534;
-  --color-danger: #991b1b;
-  margin-top: 12px;
-}
-
 [data-theme="dark"] .main-layout-workspace:has(.sv3-page) > footer {
   background: var(--color-surface) !important;
 }

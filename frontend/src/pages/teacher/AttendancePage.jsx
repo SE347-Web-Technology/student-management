@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { DataTable, InputField, SelectField, Toast } from "../../components/index.js";
+import { Button, DataTable, InputField, SelectField, Toast } from "../../components/index.js";
 import { USE_MOCK } from "../../services/apiClient.js";
 import { attendanceService } from "../../services/attendanceService.js";
 import { isCurrentSession, positiveId } from "../student/academicScope.js";
@@ -173,12 +173,8 @@ function AttendanceTable({ user, scope, assignment, result, query, setBusy }) {
   return (
     <>
       {rows.length > 0 && !needsVerification && <p role="status">{sessionLabel(savedRows, rows)}</p>}
-      {toast && (
-        <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
-          <Toast {...toast} />
-        </div>
-      )}
-      <DataTable data={rows.map((row) => ({ ...row, id: row.hocsinhId }))} emptyText="Lớp chưa có học sinh." columns={[
+      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
+      <DataTable data={rows} rowKey={(row) => row.hocsinhId} emptyText="Lớp chưa có học sinh." columns={[
         { key: "hoTen", title: "Học sinh" },
         { key: "tenLop", title: "Lớp" },
         { key: "tenMon", title: "Môn học" },
@@ -188,7 +184,7 @@ function AttendanceTable({ user, scope, assignment, result, query, setBusy }) {
           const errorId = `attendance-error-${row.hocsinhId}`;
           return (
             <>
-              <SelectField aria-label={`Trạng thái · ${row.hoTen}`} value={row.trangThai}
+              <SelectField compact aria-label={`Trạng thái · ${row.hoTen}`} value={row.trangThai}
                 options={[{ value: "", label: "Chọn trạng thái" }, ...statuses]}
                 aria-invalid={invalid} aria-describedby={invalid ? errorId : undefined}
                 disabled={saving || needsVerification} onChange={(event) => {
@@ -207,13 +203,13 @@ function AttendanceTable({ user, scope, assignment, result, query, setBusy }) {
         } },
       ]} />
       {needsVerification ? (
-        <button type="button" className="btn btn-primary" disabled={saving} onClick={() => runSave(true)}>
+        <Button variant="primary" disabled={saving} onClick={() => runSave(true)}>
           {saving ? "Đang tải lại…" : "Tải lại buổi điểm danh"}
-        </button>
+        </Button>
       ) : (
-        <button type="button" className="btn btn-primary" disabled={saving || !rows.length} onClick={() => runSave()}>
+        <Button variant="primary" disabled={saving || !rows.length} onClick={() => runSave()}>
           {saving ? "Đang lưu…" : "Lưu điểm danh"}
-        </button>
+        </Button>
       )}
     </>
   );

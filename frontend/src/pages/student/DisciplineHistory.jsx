@@ -1,4 +1,4 @@
-import { DataTable } from "../../components/index.js";
+import { Badge, DataTable } from "../../components/index.js";
 
 export const disciplineTypes = [
   { value: "KHEN_THUONG", label: "Khen thưởng" },
@@ -14,9 +14,9 @@ const columns = [
     key: "loai",
     title: "Loại",
     render: (row) => (
-      <span className={`badge ${row.loai === "KHEN_THUONG" ? "badge-success" : "badge-warning"}`}>
+      <Badge tone={row.loai === "KHEN_THUONG" ? "green" : "amber"}>
         {disciplineTypes.find(({ value }) => value === row.loai)?.label}
-      </span>
+      </Badge>
     ),
   },
   { key: "noiDung", title: "Nội dung", render: (row) => wrapText(row.noiDung) },

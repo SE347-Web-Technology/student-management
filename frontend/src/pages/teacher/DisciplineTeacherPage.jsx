@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { InputField, SelectField, Toast } from "../../components/index.js";
+import { Button, InputField, SelectField, Toast } from "../../components/index.js";
 import { disciplineService } from "../../services/disciplineService.js";
 import { isCurrentSession, isSchoolDate, positiveId } from "../student/academicScope.js";
 import DisciplineHistory, { disciplineTypes } from "../student/DisciplineHistory.jsx";
@@ -168,11 +168,7 @@ function DisciplineForm({ user, student, unverified, saving, onStart, onFinish, 
 
   return (
     <>
-      {toast && (
-        <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
-          <Toast {...toast} />
-        </div>
-      )}
+      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       {unverified && !toast && !saving && (
         <p role="status">Lần lưu trước chưa được xác minh. Hãy tải lại lịch sử để kiểm tra.</p>
       )}
@@ -187,20 +183,20 @@ function DisciplineForm({ user, student, unverified, saving, onStart, onFinish, 
           <InputField label="Hình thức" aria-label="Hình thức" value={form.hinhThuc} onChange={edit("hinhThuc")} disabled={formLocked} />
           <InputField label="Ngày ghi nhận" aria-label="Ngày ghi nhận" type="date" value={form.ngayGhinhan} onChange={edit("ngayGhinhan")} required disabled={formLocked} />
         </div>
-        <button type="submit" className="btn btn-primary" disabled={formLocked || history.status !== "ready"}>
+        <Button type="submit" variant="primary" disabled={formLocked || history.status !== "ready"}>
           {saving && !unverified ? "Đang lưu…" : "Lưu ghi nhận"}
-        </button>
+        </Button>
         {unverified && (
-          <button type="button" className="btn" disabled={saving} onClick={() => saveOrVerify(unverified)}>
+          <Button variant="outline" disabled={saving} onClick={() => saveOrVerify(unverified)}>
             {saving ? "Đang tải lại…" : "Tải lại lịch sử"}
-          </button>
+          </Button>
         )}
       </form>
       <div className="card">
         <h2 className="card-title">Lịch sử ghi nhận</h2>
         {history.status === "ready" ? <DisciplineHistory items={history.items} /> : <ScopeStatus {...history} />}
         {history.status === "error" && !unverified && (
-          <button type="button" className="btn" onClick={() => refresh((value) => value + 1)}>Tải lại lịch sử</button>
+          <Button variant="outline" onClick={() => refresh((value) => value + 1)}>Tải lại lịch sử</Button>
         )}
       </div>
     </>

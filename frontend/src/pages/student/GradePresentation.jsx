@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { Badge, GRADE_TONE } from "../../components/index.js";
 
 const mobileQuery = "(max-width: 600px)";
 
@@ -17,10 +18,9 @@ export function useGradeCards() {
 }
 
 export function SubjectClassification({ row }) {
-  if (row.dat == null) return <span>{row.xepLoai}</span>;
   return (
-    <span className={`badge ${row.dat ? "badge-success" : "badge-danger"}`}>
-      {row.xepLoai}{row.dat ? "" : " · Chưa đạt"}
-    </span>
+    <Badge tone={GRADE_TONE[row.xepLoai] ?? "red"}>
+      {row.xepLoai}{row.dat === false ? " · Chưa đạt" : ""}
+    </Badge>
   );
 }

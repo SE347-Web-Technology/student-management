@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DataTable, InputField, Toast } from "../../components/index.js";
+import { Button, DataTable, InputField, Toast } from "../../components/index.js";
 import { gradeService } from "../../services/gradeService.js";
 import { catalogService } from "../../services/catalogService.js";
 import { calcSubjectAverage } from "../../utils/gradeCalculator.js";
@@ -179,7 +179,7 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
   function scoreInput(row, label, value, update) {
     const invalid = !validScore(value);
     return (
-      <InputField type="text" inputMode="decimal" aria-label={`${label} · ${row.hoTen}`}
+      <InputField compact type="text" inputMode="decimal" aria-label={`${label} · ${row.hoTen}`}
         aria-invalid={invalid} disabled={saving} style={{ width: "100%", minWidth: 0 }}
         error={invalid ? "Nhập điểm từ 0 đến 10." : undefined}
         value={value ?? ""} onChange={(event) => update(event.target.value)} />
@@ -226,8 +226,8 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
     <form ref={editor} className="card sv3-grade-editor" onSubmit={(event) => { event.preventDefault(); handleSave(); }}
       style={{ "--sv3-keyboard-inset": `${keyboardInset}px` }}>
       <div className="sv3-grade-actions">
-        <button type="button" className="btn btn-outline" disabled={saving}
-          onClick={() => setExtraColumns((count) => count + 1)}>Thêm cột TX</button>
+        <Button variant="outline" icon="plus" disabled={saving}
+          onClick={() => setExtraColumns((count) => count + 1)}>Thêm cột TX</Button>
       </div>
       {showCards ? (
         <div className="sv3-grade-cards">
@@ -248,7 +248,7 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
           ))}
         </div>
       ) : (
-        <DataTable data={displayRows} columns={[
+        <DataTable data={displayRows} rowKey={(row) => row.hocsinhId} columns={[
           { key: "hoTen", title: "Họ và tên", render: studentName },
           { key: "tenLop", title: "Lớp" },
           ...fields,
@@ -257,16 +257,12 @@ function GradeTable({ user, scope, assignment, result, saving, setSaving }) {
         ]} />
       )}
       <div className="sv3-grade-actions">
-        <button type="submit" className="btn btn-primary" disabled={saving}>
+        <Button type="submit" variant="primary" disabled={saving}>
           {needsVerification
             ? (saving ? "Đang kiểm tra…" : "Kiểm tra lại bảng điểm")
             : (saving ? "Đang lưu…" : "Lưu bảng điểm")}
-        </button>
-        {toast && (
-          <div className="sv3-feedback" role={toast.type === "danger" ? "alert" : "status"}>
-            <Toast {...toast} />
-          </div>
-        )}
+        </Button>
+        {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       </div>
     </form>
   );
