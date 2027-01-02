@@ -35,6 +35,15 @@ export async function loadStudentScope({ classes = [], years = [] } = {}) {
   return { status: "ready", user, student, schoolYear };
 }
 
+// isValidScore kiểm tra khoảng điểm sau khi ép kiểu. Chặn dữ liệu không phải số trước bước đó.
+function validGradeComponent(score) {
+  if (score == null || score === "") return true;
+  if (typeof score === "string") {
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(score)) return false;
+  } else if (typeof score !== "number") return false;
+  return isValidScore(score);
+}
+
 // P01/P02 chỉ truy vấn khi biết kỳ, tránh mặc định kỳ 1 của gradeService.
 export async function loadStudentGrades(semester) {
   const hocky = semesterNumber(semester);
@@ -53,9 +62,7 @@ export async function loadStudentGrades(semester) {
     if (!subjectId || subjects.has(subjectId)) throw new Error("Bảng điểm thiếu hoặc trùng mã môn học.");
     subjects.add(subjectId);
     const tx = row.thuongXuyen ?? [];
-    if (!Array.isArray(tx) || [...tx, row.giuaKy, row.cuoiKy].some((score) =>
-      score != null && score !== "" && !isValidScore(score)
-    )) {
+    if (!Array.isArray(tx) || ![...tx, row.giuaKy, row.cuoiKy].every(validGradeComponent)) {
       throw new Error("Điểm thành phần không hợp lệ.");
     }
   }

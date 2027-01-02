@@ -57,6 +57,37 @@ async function check(page) {
   await main.getByText("Học kỳ này chưa có bảng điểm.").waitFor();
   assert.equal(await main.locator("table, article").count(), 0);
 
+  // Dữ liệu sai kiểu không được ép thành 0 hoặc giữ lại kết quả của kỳ trước.
+  await page.evaluate(async () => {
+    const { mockStore } = await import("/src/mocks/mockDb.js");
+    const subject = mockStore.grades.find((row) => row.hocsinhId === 1);
+    subject.thuongXuyen = [0, false, 10];
+    mockStore.grades.push({ ...subject, hocky: 2, thuongXuyen: [8], giuaKy: "   " });
+  });
+  for (const term of ["1", "2"]) {
+    await semester.selectOption(term);
+    await main.getByRole("alert").filter({ hasText: "Điểm thành phần không hợp lệ." }).waitFor();
+    assert.equal(await main.locator("table, article, .ui-stat").count(), 0);
+  }
+  await page.evaluate(async () => {
+    const { mockStore } = await import("/src/mocks/mockDb.js");
+    const subjects = mockStore.grades.filter((row) => row.hocsinhId === 1 && row.hocky === 1);
+    for (const row of subjects) row.cuoiKy = null;
+    Object.assign(subjects[0], { thuongXuyen: [0, "0.0", 0], giuaKy: 0, cuoiKy: 0 });
+  });
+  await semester.selectOption("1");
+  await main.getByText("Yếu · Chưa đạt", { exact: true }).waitFor();
+  assert.equal(await stats.first().innerText(), "0,0");
+  assert.equal(await main.getByText("Chưa đủ điểm", { exact: true }).count(), 2);
+  await checkReadOnly();
+  await navigate("dashboard");
+  await main.locator(".ui-stat .badge-red").waitFor();
+  assert.equal(await stats.nth(1).innerText(), "0,0");
+  await semester.selectOption("2");
+  await main.getByRole("alert").filter({ hasText: "Điểm thành phần không hợp lệ." }).waitFor();
+  assert.equal(await stats.nth(1).innerText(), "—");
+  assert.equal(await main.locator(".ui-stat .badge").count(), 0);
+
   await navigate("attendance");
   await main.locator(".badge-red").waitFor();
   assert.deepEqual(await stats.allTextContents(), ["3", "2"]);
@@ -79,6 +110,14 @@ async function check(page) {
   await main.getByText("Kỷ luật", { exact: true }).waitFor();
   assert.equal(await main.locator(".badge-green").count(), 0);
   await checkReadOnly(false);
+
+  await page.evaluate(() => {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    localStorage.setItem("currentUser", JSON.stringify({ ...user, linkedId: null }));
+    window.dispatchEvent(new Event("storage"));
+  });
+  await main.getByText("Tài khoản chưa được liên kết với hồ sơ.").waitFor();
+  assert.equal(await main.locator("table, article, .ui-stat").count(), 0);
 }
 
 async function run() {
