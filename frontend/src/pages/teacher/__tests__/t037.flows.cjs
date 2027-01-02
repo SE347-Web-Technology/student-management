@@ -42,6 +42,7 @@ async function installMocks() {
     service[write] = async (...args) => {
       state.writes++;
       if (state.reject) return { success: false, message: "T037 lỗi ghi" };
+      if (state.dropWrite) return { success: true };
       if (state.holdWrite) {
         state.holdWrite = false;
         await new Promise((resolve) => { state.resumeWrite = resolve; });
@@ -298,6 +299,7 @@ async function check(page, width, height) {
 
   await login("hs01");
   await text("Xin chào Trần Minh Anh");
+  assert.equal(await main.locator(".dashboard-hero-sub").innerText(), "2026-2027");
   await text("Giỏi");
   assert.deepEqual(await stats.allTextContents(), ["10A1", "8,5", "2"]);
   await layout();
@@ -356,7 +358,13 @@ async function check(page, width, height) {
   });
   await open("grades");
   await page.waitForFunction(() => !!probe.releaseStudent);
+  // Năm học phải theo lớp của hồ sơ, không lấy nhãn mặc định trên header.
+  await page.evaluate(() => {
+    db.years.push({ id: 99, tenNamhoc: "2027-2028" });
+    db.classes.find((row) => row.id === 1).namhocId = 99;
+  });
   await login("hs02");
+  assert.equal(await main.locator(".dashboard-hero-sub").innerText(), "2027-2028");
   await text("Xin chào Nguyễn Hoàng Nam");
   await text("6,7");
   await checkReadOnly();
@@ -418,10 +426,47 @@ async function check(page, width, height) {
   assert.equal(await writes("attendance"), count);
   await open("grades");
   await assignment("4");
-  await field("TX 1 · Lê Ngọc Hân").fill("8");
+  const newScore = field("TX 1 · Lê Ngọc Hân");
+  await text("Chưa có dòng điểm");
+  await newScore.fill("8");
+  await field("Giữa kỳ · Lê Ngọc Hân").fill("8");
+  await field("Cuối kỳ · Lê Ngọc Hân").fill("9");
+  // Dịch vụ báo thành công nhưng chưa thực sự ghi dữ liệu.
+  await configure("grades", { dropWrite: true });
   await button("Lưu bảng điểm").click();
   await main.getByText(/Chưa xác minh được lần lưu bảng điểm/).waitFor();
   assert.equal(await main.locator(".ui-toast.success").count(), 0);
+  assert.equal(await newScore.inputValue(), "8");
+  await configure("grades", { dropWrite: false });
+  await button("Lưu bảng điểm").click();
+  await success();
+  await assignment("");
+  await assignment("4");
+  assert.equal(await newScore.inputValue(), "8");
+  assert.equal(await main.getByText("Chưa có dòng điểm").count(), 0);
+  await newScore.fill("9");
+  await button("Lưu bảng điểm").click();
+  await success();
+  const savedGrades = await page.evaluate(() => db.grades.filter((row) => row.phancongId === 4));
+  assert.equal(savedGrades.length, 1);
+  const [saved] = savedGrades;
+  assert.deepEqual([saved.hoTen, saved.tenLop, saved.tenMon, saved.diemTrungBinh, saved.xepLoai, saved.dat],
+    ["Lê Ngọc Hân", "11A1", "Toán học", 8.7, "Giỏi", true]);
+  // Một dòng sai lớp phải hủy cả đợt lưu, kể cả dòng hợp lệ đứng trước.
+  const batch = await page.evaluate(async () => {
+    const { gradeService } = await import("/src/services/gradeService.js");
+    const row = db.grades.find((r) => r.phancongId === 4);
+    const before = JSON.stringify(db.grades);
+    try {
+      await gradeService.saveBatch([{ ...row, cuoiKy: 0 }, { ...row, hocsinhId: 1 }]);
+      return { rejected: false };
+    } catch (error) {
+      return { rejected: true, message: error.message, unchanged: JSON.stringify(db.grades) === before };
+    }
+  });
+  assert.equal(batch.rejected, true);
+  assert.match(batch.message, /không khớp với bảng điểm/);
+  assert.equal(batch.unchanged, true);
   const longStudent = "Lê Ngọc Hân Nguyễn Hoàng Minh Anh Trần Phạm Bảo Châu";
   await page.evaluate((name) => { db.students.find((r) => r.lopId === 2).hoTen = name; }, longStudent);
   await assignment("");

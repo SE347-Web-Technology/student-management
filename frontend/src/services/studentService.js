@@ -3,8 +3,10 @@ import { mockStore } from "../mocks/mockDb.js";
 
 function enrichStudent(stu) {
   const cls = mockStore.classes.find((c) => Number(c.id) === Number(stu.lopId));
+  const year = cls && mockStore.years.find((y) => Number(y.id) === Number(cls.namhocId));
   return {
     ...stu,
+    tenNamhoc: year?.tenNamhoc ?? cls?.tenNamhoc ?? stu.tenNamhoc,
     tenLop: cls ? cls.tenLop : "Chưa xếp lớp",
   };
 }
